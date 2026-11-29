@@ -25,14 +25,14 @@ Augit 只发布 self-contained 便携 zip，不提供安装器。便携版必须
 ```json
 {
   "schema": 1,
-  "version": "1.0.0-rc.18",
-  "tag": "v1.0.0-rc.18",
-  "asset": "Augit-1.0.0-rc.18-win-x64-portable.zip",
-  "url": "https://github.com/Paranoid49/Augit/releases/download/v1.0.0-rc.18/Augit-1.0.0-rc.18-win-x64-portable.zip",
-  "size": 39292896,
+  "version": "1.0.0",
+  "tag": "v1.0.0",
+  "asset": "Augit-1.0.0-win-x64-portable.zip",
+  "url": "https://github.com/Paranoid49/Augit/releases/download/v1.0.0/Augit-1.0.0-win-x64-portable.zip",
+  "size": <便携包字节数>,
   "sha256": "<64 hex>",
-  "notesUrl": "https://github.com/Paranoid49/Augit/releases/tag/v1.0.0-rc.18",
-  "publishedAt": "2026-11-06T03:00:00.0000000Z"
+  "notesUrl": "https://github.com/Paranoid49/Augit/releases/tag/v1.0.0",
+  "publishedAt": "2026-11-29T12:00:00.0000000Z"
 }
 ```
 
@@ -46,7 +46,7 @@ Augit 只发布 self-contained 便携 zip，不提供安装器。便携版必须
 `UpdateService`：
 
 1. 读取公开的 GitHub Releases Atom 源（`https://github.com/Paranoid49/Augit/releases.atom`）。它是静态订阅源，**不占用 GitHub REST API 的匿名配额（60 次/小时/IP）**，也符合产品规格「不接入 GitHub 托管平台 API」；
-2. 从 Atom 条目取 Release tag，按 SemVer 选择最高版本（当前 rc 阶段包含 Pre-release）；
+2. 从 Atom 条目取 Release tag，按 SemVer 选择最高版本（Atom 源同时包含正式 Release 与 Pre-release）；`1.0.0` 高于 `1.0.0-rc.18`，rc.18 客户端会收到正式版更新；
 3. 用该 tag 直接下载 `update.json` 和 `update.json.sig`（发布资产下载链路，不经过 REST API）；
 4. 先验签，再解析和校验 tag、版本、GitHub HTTPS 地址、大小和 SHA-256；
 5. 只有版本高于当前版本才提示。
@@ -97,8 +97,8 @@ Windows 不允许运行中的 `Augit.exe` 覆盖自身，因此下载完成后�
 启动完成后后台检查一次，不阻塞首屏。发现更新时显示通知：
 
 ```text
-Augit 1.0.0-rc.18 is available
-You are using 1.0.0-rc.18. Download the update, then restart Augit to install it.
+Augit 1.0.1 is available
+You are using 1.0.0. Download the update, then restart Augit to install it.
 [Download update]
 ```
 
@@ -106,7 +106,7 @@ You are using 1.0.0-rc.18. Download the update, then restart Augit to install it
 
 ```text
 Update ready
-Augit 1.0.0-rc.18 is ready. Restarting will close the current window and its terminal sessions.
+Augit 1.0.1 is ready. Restarting will close the current window and its terminal sessions.
 [Restart and update]
 ```
 
@@ -146,4 +146,4 @@ pwsh -NoProfile -ExecutionPolicy Bypass -File tools/update/generate-signing-key.
 - 依赖 GitHub Releases Atom 源和发布资产下载链路；中国大陆网络可能需要代理，失败不阻塞应用。Atom 源不受 REST API 60 次/小时的匿名配额限制，但 GitHub 仍可能临时限流或不可达，界面会显示可读原因并建议稍后重试或手动下载。
 - 仍需系统 WebView2 Runtime；它是界面运行依赖，不随 Augit 更新。
 - 仍未做 Authenticode 代码签名，SmartScreen 可能提示未知发布者；签名清单只保证更新来源和完整性，不等于 Windows 发布者信誉。
-- Windows 10 22H2 实机与更新失败回滚仍需真实验证。
+- Windows 10 22H2 实机日常使用与 `rc.17→rc.18` 升级已由用户确认；更新失败回滚、断电/强杀更新器和真实缺少 WebView2 的条件仍未复验。

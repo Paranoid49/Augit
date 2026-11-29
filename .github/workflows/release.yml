@@ -2,15 +2,16 @@ name: Release
 
 # 版本发布支持两种入口：
 # - workflow_dispatch：手动指定版本，publish=true 时构建并发布；
-# - push v* 标签：构建该标签并发布对应 Pre-release（发布说明由本次实际产物生成）。
+# - push v* 标签：构建该标签并发布（发布说明由本次实际产物生成）；版本带预发布后缀
+#   （如 1.0.0-rc.18）时标记为 Pre-release，无后缀的正式版本（如 1.0.0）标记为正式 Release。
 # 发布资产必须来自同一次流水线构建，哈希写入 Release 正文和 SHA256SUMS.txt。
 on:
   workflow_dispatch:
     inputs:
       version:
-        description: '版本号（例如 1.0.0-rc.18）'
+        description: '版本号（例如 1.0.0 或 1.0.1-rc.1）'
         required: true
-        default: '1.0.0-rc.18'
+        default: '1.0.0'
         type: string
       publish:
         description: '构建通过后创建或更新 GitHub Release'
@@ -18,7 +19,7 @@ on:
         default: false
         type: boolean
       prerelease:
-        description: '标记为 GitHub Pre-release'
+        description: '标记为 GitHub Pre-release（仅手动触发时生效；tag 推送按版本后缀自动判断）'
         required: true
         default: true
         type: boolean
@@ -214,8 +215,13 @@ jobs:
 
           $notesFile = Join-Path $releaseDir 'release-body.md'
           if (-not (Test-Path -LiteralPath $notesFile)) { throw "缺少发布正文：$notesFile" }
-          # workflow_dispatch 未提供输入时按 Pre-release 处理；显式 false 用于正式版。
-          $isPrerelease = $env:PRERELEASE -ne 'false'
+          # workflow_dispatch 由输入决定；tag 推送按版本是否带预发布后缀判断，
+          # 否则推送 v1.0.0 这类正式版本标签会被默认标成 Pre-release。
+          $isPrerelease = if ($env:EVENT_NAME -eq 'workflow_dispatch') {
+            $env:PRERELEASE -ne 'false'
+          } else {
+            $env:VERSION -match '-'
+          }
 
           & gh release view $env:TAG --json tagName *> $null
           $releaseExists = ($LASTEXITCODE -eq 0)
