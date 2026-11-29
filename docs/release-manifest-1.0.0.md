@@ -7,10 +7,10 @@
 | 项 | 值 |
 | --- | --- |
 | 发布页 | <https://github.com/Paranoid49/Augit/releases/tag/v1.0.0> |
-| Release id | 待发布流水线完成后补入 |
+| Release id | `462321835` |
 | Tag | `v1.0.0` |
-| 构建方式 | GitHub Actions `.github/workflows/release.yml`，从 tag 指向的提交构建 |
-| 构建提交 | 待发布流水线完成后补入 |
+| 构建方式 | GitHub Actions `.github/workflows/release.yml`，从 tag 指向的提交构建（run `46260474769`，2026-11-29） |
+| 构建提交 | `c5acb7c11d60cd50bf7e97b37495bfffaeb92b9f` |
 | 版本 | `1.0.0` |
 | 形态 | **self-contained 便携 zip**（自带 .NET 10.0.11 Runtime） |
 | 自动更新 | `update.json` + `update.json.sig`，ECDSA P-256 |
@@ -24,10 +24,10 @@
 
 | 文件 | 大小 | SHA-256 |
 | --- | ---: | --- |
-| `Augit-1.0.0-win-x64-portable.zip` | 待流水线完成后补入 | 待流水线完成后补入 |
-| `update.json` | 待流水线完成后补入 | 待流水线完成后补入 |
-| `update.json.sig` | 待流水线完成后补入 | 待流水线完成后补入 |
-| `SHA256SUMS.txt` | 待流水线完成后补入 | 待流水线完成后补入 |
+| `Augit-1.0.0-win-x64-portable.zip` | 39,299,932 B | `d0d18269f45b7b51ac26606348852312b9edd294998efd333ba6c158730e2716` |
+| `update.json` | 396 B | `4e91993c68697f610e0bfa7d7a544289937440b9f49216e4cbbbf7fa366a3698` |
+| `update.json.sig` | 89 B | `6882a2160d4b927f9b2708c62c701659402fc4d5e1fbb24cf5446671552d45c1` |
+| `SHA256SUMS.txt` | 259 B | `b41490fe3193df13f2c2af7257475e22526ee2ae3de8669f458e015637cb0506` |
 
 ## 3. 构建与验证
 
@@ -53,14 +53,18 @@
 ## 5. Windows 10 22H2 与用户确认
 
 - 用户于 2026-11-28 确认在公司 Windows 10 22H2 实机连续运行多个 rc 版本，并确认 `rc.14 → rc.15`、`rc.16 → rc.17` 公开升级完成。
-- 用户于 2026-11-29 确认同一台 Windows 10 22H2 实机与 Windows 11 实机均完成 `rc.17 → rc.18` 自动升级；1.0.0 启动与升级仍需在该实机做一次发布后复验，不把 Windows 11 结果写成新包已在 Windows 10 验证。
+- 用户于 2026-11-29 确认同一台 Windows 10 22H2 实机与 Windows 11 实机均完成 `rc.17 → rc.18` 自动升级。官方 1.0.0 包已在 Windows 11 本机真实启动 PASS（窗口 298.9ms、退出码 0、无残留）；Windows 10 实机启动与 `rc.18→1.0.0` 升级仍需发布后复验，不把 Windows 11 结果写成新包已在 Windows 10 验证。
 
 ## 6. 发布后核对
 
-待发布流水线完成后补入：
+2026-11-29 已完成：
 
-- Release 页面标记（正式 Release，非 Pre-release）、Release id、构建提交；
-- 四个资产的大小与 SHA-256、匿名下载核对、`update.json` 验签；
-- 官方便携包真实启动与 ProductVersion；
-- `rc.18→1.0.0` 公开升级端到端状态；
-- 全量 live-shell 历史测试基线的缺口说明。
+- 发布流水线 run `46260474769` 全部步骤 success；Release 页面标记为**正式版**（`prerelease=false`、`draft=false`，Release id `462321835`），四个资产匿名可下载；
+- 匿名下载的 zip、`update.json`、`update.json.sig`、`SHA256SUMS.txt` 大小与 SHA-256 和发布正文一致，GitHub 资产 digest 与实测一致；
+- `update.json` 使用内置公钥验签 **PASS**；清单版本、tag、资产名、大小、SHA-256 和 `notesUrl` 与本次发布一致；
+- 官方便携包内容校验 **PASS**：必需文件、web 资源一致、无 PDB；`Augit.exe` 与三个托管程序集 ProductVersion `1.0.0+c5acb7c…`，FileVersion `1.0.0.0`；
+- 官方便携包真实启动 **PASS**：窗口出现 298.9ms、首帧内容 2794.9ms、关闭 147.2ms、退出码 0、无残留子进程（首帧数值与同环境 rc.18 一致，见 §3 的对照）；
+- `rc.18→1.0.0` 自动更新端到端：**待用户在 Windows 11 与 Windows 10 22H2 实机复验**；
+- 全量 live-shell：**未通过**，原因是历史 harness 过期选择器；1.0.0 没有运行时代码变化，缺口保留。
+
+状态：**PASS（正式资产、签名、官方启动与版本）**；`rc.18→1.0.0` 公开升级与全量 live-shell 历史基线仍待复验。

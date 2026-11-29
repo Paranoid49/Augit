@@ -15,7 +15,14 @@ Augit 1.0.0 是首个正式版本。相对 `1.0.0-rc.18`，运行代码没有变
 
 ## 2. 下载
 
-<!-- RELEASE_ASSETS -->
+| 文件 | 大小 | SHA-256 |
+| --- | ---: | --- |
+| [Augit-1.0.0-win-x64-portable.zip](https://github.com/Paranoid49/Augit/releases/download/v1.0.0/Augit-1.0.0-win-x64-portable.zip) | 39,299,932 B | `d0d18269f45b7b51ac26606348852312b9edd294998efd333ba6c158730e2716` |
+| [update.json](https://github.com/Paranoid49/Augit/releases/download/v1.0.0/update.json) | 396 B | `4e91993c68697f610e0bfa7d7a544289937440b9f49216e4cbbbf7fa366a3698` |
+| [update.json.sig](https://github.com/Paranoid49/Augit/releases/download/v1.0.0/update.json.sig) | 89 B | `6882a2160d4b927f9b2708c62c701659402fc4d5e1fbb24cf5446671552d45c1` |
+| [SHA256SUMS.txt](https://github.com/Paranoid49/Augit/releases/download/v1.0.0/SHA256SUMS.txt) | 259 B | `b41490fe3193df13f2c2af7257475e22526ee2ae3de8669f458e015637cb0506` |
+
+2026-11-29 通过匿名 GitHub 下载复核，GitHub 资产 digest 与 `SHA256SUMS.txt` 一致，`update.json` 使用内置公钥验签 **PASS**。
 
 - **便携版**：自带 .NET 10.0.11 Runtime，不需要预装 .NET；只需系统已有 Microsoft Edge WebView2 Runtime。
 - **自动更新资产**：`update.json` 和 `update.json.sig` 供应用检查更新使用；普通用户只需下载便携 zip。
@@ -29,7 +36,7 @@ Augit 1.0.0 是首个正式版本。相对 `1.0.0-rc.18`，运行代码没有变
 - 本机发布前门禁 **PASS**（2026-11-29）：Release 构建 0 警告 / 0 错误；Core **77/77**、Shell **286/286**、Infrastructure **221/221**，合计 **584/584**（排除 4 条 ConPTY 交互集成用例，与 CI 口径一致）；UI 资产一致性、脚本编码（34 个 `.ps1`）、文档声明、覆盖率、`dotnet format` 和 `git diff --check` 全部通过。首次门禁运行有 1 条 `FileSystemWatcher` 时序用例在负载下超时（656ms > 300ms），定向重跑 3/3 通过后整轮重跑通过；失败日志保留，不写成稳定通过。
 - 本机 1.0.0 便携包 **PASS**：`39,299,929 B`，SHA-256 `6018c04d277710201eb55e0383fa6b43ee05df2fd99ca8aea0dad7cd4d45eb6a`；ProductVersion `1.0.0+3730182e…`、FileVersion `1.0.0.0`；窗口出现 **296–306ms**、首帧内容 **2.39–2.85s**、关闭 **142.7–151.2ms**、退出码 0、无残留；隐藏共享 .NET 后启动同样 PASS。
 - 本机首帧内容样本高于 rc.18 早前记录的 555.8ms；同一环境复跑官方 rc.18 包为 **2896.9ms**，说明是当前桌面会话的 WebView2 首帧差异，不是 1.0.0 回归（本版无运行时代码变化）。启动 1 秒是持续目标，不作为本版发布门槛。
-- 官方 1.0.0 资产：待发布后补入。
+- 官方发布资产匿名核对 **PASS**：zip `39,299,932 B` / SHA-256 `d0d18269…`，版本 `1.0.0+c5acb7c…`；官方包真实启动窗口 **298.9ms**、首帧内容 **2794.9ms**、关闭 **147.2ms**、退出码 0、无残留；`update.json` 验签 **PASS**；Release 已标记为正式版（非 Pre-release，id `462321835`）。
 - 全量 `live-shell` 仍受历史 harness 过期选择器影响，不作为全绿门禁；1.0.0 没有运行时代码变化，定向验证沿用 rc.18 结果。
 
 ## 4. 自动更新
