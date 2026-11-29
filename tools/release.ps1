@@ -1,6 +1,6 @@
 ﻿param(
     [string]$OutputDirectory = 'artifacts',
-    [string]$Version = '1.0.0-rc.17',
+    [string]$Version = '1.0.0-rc.18',
     [string]$RuntimeFrameworkVersion = '10.0.11'
 )
 
