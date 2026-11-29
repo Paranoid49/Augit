@@ -15,7 +15,14 @@ rc.18 修正 Rollback Changes 树的展开箭头布局：
 
 ## 2. 下载
 
-<!-- RELEASE_ASSETS -->
+| 文件 | 大小 | SHA-256 |
+| --- | ---: | --- |
+| [Augit-1.0.0-rc.18-win-x64-portable.zip](https://github.com/Paranoid49/Augit/releases/download/v1.0.0-rc.18/Augit-1.0.0-rc.18-win-x64-portable.zip) | 39,299,514 B | `f5f2a64c071cc548d013e82ef3514d7bfd805f862ce10892ac4dbaa9ca8f1340` |
+| [update.json](https://github.com/Paranoid49/Augit/releases/download/v1.0.0-rc.18/update.json) | 432 B | `9cbd5eaa8f7ba24996ab31dd130309fb1765a2078e3c9e42a10f772ff84e127b` |
+| [update.json.sig](https://github.com/Paranoid49/Augit/releases/download/v1.0.0-rc.18/update.json.sig) | 89 B | `fce291553cede27bdeeb0943a31664191342d0c075478a7c093247b4029f199a` |
+| [SHA256SUMS.txt](https://github.com/Paranoid49/Augit/releases/download/v1.0.0-rc.18/SHA256SUMS.txt) | 265 B | `1a74fe5024baab2bfcf43048301f8fcf762f7941620830176502af64ff6e20e9` |
+
+2026-11-29 通过匿名 GitHub 下载复核，GitHub 资产 digest 与 `SHA256SUMS.txt` 一致，`update.json` 使用内置公钥验签 **PASS**。
 
 - **便携版**：自带 .NET 10.0.11 Runtime，不需要预装 .NET；只需系统已有 Microsoft Edge WebView2 Runtime。
 - **自动更新资产**：`update.json` 和 `update.json.sig` 供应用检查更新使用；普通用户只需下载便携 zip。
@@ -28,7 +35,8 @@ rc.18 修正 Rollback Changes 树的展开箭头布局：
 - 本机 Release 单元测试（排除托管 runner 无法使用的 4 条 ConPTY 交互集成用例）：Core **77/77**、Shell **286/286**、Infrastructure **221/221**，合计 **584/584**。
 - UI 资产一致性、脚本编码、文档声明、覆盖率、`dotnet format`、JavaScript 语法和 `git diff --check`：**PASS**。
 - 本版 Rollback 箭头定向 `live-shell`：**19/19 PASS**（根/目录箭头 `position:static`，目录箭头按深度缩进且留在行内）。
-- 本机预检包（构建提交 `d35b27b`）**PASS**：`39,299,511 B`，SHA-256 `ec0d99cb…`；ProductVersion `1.0.0-rc.18+d35b27b…`；真实启动窗口 **287.2ms**、首帧 **595.9ms**、关闭 **132ms**、退出码 0、无残留子进程。官方资产以 GitHub Actions 从标签构建的字节为准。
+- 本机预检包（构建提交 `d35b27b`）**PASS**：`39,299,511 B`，SHA-256 `ec0d99cb…`；ProductVersion `1.0.0-rc.18+d35b27b…`；真实启动窗口 **287.2ms**、首帧 **595.9ms**、关闭 **132ms**、退出码 0、无残留子进程。
+- 官方发布资产匿名核对 **PASS**：zip `39,299,514 B` / SHA-256 `f5f2a64c…`，版本 `1.0.0-rc.18+9721c33…`；官方包真实启动窗口 **283.2ms**、首帧 **555.8ms**、关闭 **131.9ms**、退出码 0、无残留；`update.json` 验签 **PASS**。
 - **全量 `live-shell` 本轮未作为全绿门禁**：历史断言基线仍有已知过期选择器；本版只以 Rollback 定向 19 条断言和真实应用验证为准，不把全量套件写成通过。
 
 ## 4. 自动更新

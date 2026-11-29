@@ -7,10 +7,10 @@
 | 项 | 值 |
 | --- | --- |
 | 发布页 | <https://github.com/Paranoid49/Augit/releases/tag/v1.0.0-rc.18> |
-| Release id | 待发布流水线完成后补入 |
+| Release id | `462310476` |
 | Tag | `v1.0.0-rc.18` |
-| 构建方式 | GitHub Actions `.github/workflows/release.yml`，从 tag 指向的提交构建 |
-| 构建提交 | 待发布流水线完成后补入 |
+| 构建方式 | GitHub Actions `.github/workflows/release.yml`，从 tag 指向的提交构建（run `46258759645`，2026-11-29） |
+| 构建提交 | `9721c33d4c7107bb6d12e2796c108d19ffcf42e1` |
 | 版本 | `1.0.0-rc.18` |
 | 形态 | **self-contained 便携 zip**（自带 .NET 10.0.11 Runtime） |
 | 自动更新 | `update.json` + `update.json.sig`，ECDSA P-256 |
@@ -24,10 +24,10 @@ rc.18 修复 Rollback Changes 树展开箭头被全局绝对定位拉到对话�
 
 | 文件 | 大小 | SHA-256 |
 | --- | ---: | --- |
-| `Augit-1.0.0-rc.18-win-x64-portable.zip` | 待流水线完成后补入 | 待流水线完成后补入 |
-| `update.json` | 待流水线完成后补入 | 待流水线完成后补入 |
-| `update.json.sig` | 待流水线完成后补入 | 待流水线完成后补入 |
-| `SHA256SUMS.txt` | 待流水线完成后补入 | 待流水线完成后补入 |
+| `Augit-1.0.0-rc.18-win-x64-portable.zip` | 39,299,514 B | `f5f2a64c071cc548d013e82ef3514d7bfd805f862ce10892ac4dbaa9ca8f1340` |
+| `update.json` | 432 B | `9cbd5eaa8f7ba24996ab31dd130309fb1765a2078e3c9e42a10f772ff84e127b` |
+| `update.json.sig` | 89 B | `fce291553cede27bdeeb0943a31664191342d0c075478a7c093247b4029f199a` |
+| `SHA256SUMS.txt` | 265 B | `1a74fe5024baab2bfcf43048301f8fcf762f7941620830176502af64ff6e20e9` |
 
 ## 3. 构建与验证
 
@@ -56,10 +56,14 @@ rc.18 修复 Rollback Changes 树展开箭头被全局绝对定位拉到对话�
 
 ## 6. 发布后核对
 
-待发布流水线完成后补入：
+2026-11-29 已完成：
 
-- Release 页面标记、Release id、构建提交；
-- 四个资产的大小与 SHA-256、匿名下载核对、`update.json` 验签；
-- 官方便携包真实启动；
-- `rc.17→rc.18` 公开升级端到端状态；
-- 全量 live-shell 历史测试基线的缺口说明。
+- 发布流水线 run `46258759645` 全部步骤 success；Release 页面标记为 **Pre-release**（id `462310476`），四个资产匿名可下载；
+- 匿名下载的 zip、`update.json`、`update.json.sig`、`SHA256SUMS.txt` 大小与 SHA-256 和发布正文一致；
+- `update.json` 使用内置公钥验签 **PASS**；
+- 官方便携包内容校验 **PASS**：必需文件、web 资源一致、无 PDB；`Augit.exe` 与三个托管程序集 ProductVersion `1.0.0-rc.18+9721c33…`，FileVersion `1.0.0.0`；
+- 官方便携包真实启动 **PASS**：窗口出现 283.2ms、首帧 555.8ms、关闭 131.9ms、退出码 0、无残留子进程；
+- `rc.17→rc.18` 自动更新端到端：**本机未完成**（公开旧包在本机正常入口启动时旧版 WebView2 环境未建立，未进入更新界面）；仍需用户/可正常启动旧包的机器复验；
+- 全量 live-shell：**未通过**，原因是历史 harness 过期选择器；rc.18 Rollback 箭头定向块 19/19 通过，缺口保留。
+
+状态：**PASS（预发布资产、官方启动与签名）**；`rc.17→rc.18` 公开升级和全量 live-shell 历史基线仍待复验。
