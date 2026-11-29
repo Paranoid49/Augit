@@ -146,4 +146,4 @@ pwsh -NoProfile -ExecutionPolicy Bypass -File tools/update/generate-signing-key.
 - 依赖 GitHub Releases Atom 源和发布资产下载链路；中国大陆网络可能需要代理，失败不阻塞应用。Atom 源不受 REST API 60 次/小时的匿名配额限制，但 GitHub 仍可能临时限流或不可达，界面会显示可读原因并建议稍后重试或手动下载。
 - 仍需系统 WebView2 Runtime；它是界面运行依赖，不随 Augit 更新。
 - 仍未做 Authenticode 代码签名，SmartScreen 可能提示未知发布者；签名清单只保证更新来源和完整性，不等于 Windows 发布者信誉。
-- Windows 10 22H2 实机日常使用与 `rc.17→rc.18` 升级已由用户确认；更新失败回滚、断电/强杀更新器和真实缺少 WebView2 的条件仍未复验。
+- Windows 10 22H2 实机日常使用与 `rc.17→rc.18`、`rc.18→1.0.0` 升级已由用户确认；更新失败回滚、断电/强杀更新器和真实缺少 WebView2 的条件仍未复验。
