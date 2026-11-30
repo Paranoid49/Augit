@@ -9,6 +9,8 @@ import { terminalAnsiPalette, terminalSelectionPalette } from "./terminal-palett
 import { isTerminalCopyShortcut } from "./terminal-copy.js";
 import { compactDialogFocusOrder, nextCompactDialogFocus } from "./compact-dialog-focus.js";
 import { terminalCellWidth, terminalCellHeight } from "./terminal-geometry.js";
+import { loadTerminalAssets } from "./terminal-loader.js";
+import { createTerminalPoller } from "./terminal-poller.js";
 import { renderMarkdown } from "./markdown.js";
 import { uiMessage } from "./ui-text.js";
 import { snapshotDepthForMutation } from "./native-modal-state.js";
@@ -1107,7 +1109,7 @@ function refreshTerminalTabs() {
   applyTerminalStartState();
 }
 
-function attachActiveTerminal() {
+function attachActiveTerminal({ focus = true } = {}) {
   const tab = activeTerminalTab();
   const host = document.querySelector(".terminal-view");
   if (!tab || !host || !tab.instance) return;
@@ -1117,15 +1119,16 @@ function attachActiveTerminal() {
     host.appendChild(element);
   }
   try { tab.fitAddon?.fit(); } catch { /* 宿主未完成布局时忽略 */ }
-  try { tab.instance.focus(); } catch { /* 工具窗隐藏时忽略 */ }
+  try { if (focus) tab.instance.focus(); } catch { /* 工具窗隐藏时忽略 */ }
   syncTerminalGlobals();
+  tab.timer?.wake?.();
 }
 
 function setActiveTerminal(id) {
   if (!terminalTabs.has(id)) return;
   const previous = activeTerminalTab();
   if (previous && previous.timer) {
-    window.clearInterval(previous.timer);
+    previous.timer.stop();
     previous.timer = 0;
   }
   activeTerminalId = id;
@@ -1229,8 +1232,9 @@ function nextTerminalLabel() {
 }
 /** 新建一个终端标签；shellId 为空时使用设置里的默认 Shell。 */
 async function createTerminalTab(shellId = null, labelOverride = null) {
-  const host = document.querySelector('.terminal-view');
-  if (!host || typeof window.Terminal !== 'function') return null;
+  let host = document.querySelector('.terminal-view');
+  if (!host) return null;
+  const startFocus = document.activeElement;
   const live = window.__augitLive;
   const id = `terminal-${++terminalTabSequence}`;
   const label = labelOverride || nextTerminalLabel();
@@ -1257,6 +1261,23 @@ async function createTerminalTab(shellId = null, labelOverride = null) {
   syncTerminalTabState();
   refreshTerminalTabs();
 
+  try {
+    await loadTerminalAssets();
+  } catch (error) {
+    if (tab.closed || terminalTabs.get(id) !== tab || window.__augitLive !== live) return null;
+    tab.starting = false;
+    tab.error = String(error.message || error);
+    if (live) live.terminalStarting = !!activeTerminalTab()?.starting;
+    syncTerminalTabState();
+    refreshTerminalTabs();
+    showToast({ title: 'Terminal', text: tab.error, kind: 'error' });
+    return null;
+  }
+  // 资源加载期间可以关闭标签或切换工作区，过期请求不得再创建控件和 Shell。
+  if (tab.closed || terminalTabs.get(id) !== tab || window.__augitLive !== live) return null;
+  // 隐藏工具窗不取消会话；后台标签先在独立容器中接收输出，显示时再重挂。
+  host = tab.id === activeTerminalId ? document.querySelector('.terminal-view') : null;
+  host ||= document.createElement('div');
   const typography = terminalTypography();
   const instance = new window.Terminal({
     allowProposedApi: false,
@@ -1280,7 +1301,9 @@ async function createTerminalTab(shellId = null, labelOverride = null) {
   syncTerminalGlobals();
 
   instance.onData((data) => {
-    void invoke('terminal/write', { sessionId: tab.id, data }, 10000).catch(() => {});
+    tab.timer?.wake?.();
+    void invoke('terminal/write', { sessionId: tab.id, data }, 10000).catch(() => {})
+      .finally(() => tab.timer?.wake?.());
   });
   instance.onResize((size) => {
     void invoke('terminal/resize', { sessionId: tab.id, columns: size.cols, rows: size.rows }, 10000).catch(() => {});
@@ -1308,7 +1331,7 @@ async function createTerminalTab(shellId = null, labelOverride = null) {
   } catch (error) {
     startError = String(error && error.message || error);
   }
-  if (tab.closed || !terminalTabs.has(id)) {
+  if (tab.closed || !terminalTabs.has(id) || window.__augitLive !== live) {
     if (started && started.available) await invoke('terminal/stop', { sessionId: tab.id }, 15000).catch(() => {});
     return null;
   }
@@ -1339,7 +1362,10 @@ async function createTerminalTab(shellId = null, labelOverride = null) {
     window.__augitTerminalReady = true;
     window.__augitTerminalExited = false;
     if (live) live.activeTerminalId = id;
-    attachActiveTerminal();
+    // 加载期间已转向正文或其它工具窗时，不因终端就绪抢回焦点。
+    const mayFocus = document.activeElement === startFocus || document.activeElement === document.body
+      || !!document.activeElement?.closest('.terminal-tool');
+    attachActiveTerminal({ focus: mayFocus });
     pollTerminal(tab);
   }
   return tab.instance;
@@ -1364,7 +1390,7 @@ async function discardTerminalTab(tab) {
   if (!tab) return;
   tab.closed = true;
   if (tab.timer) {
-    window.clearInterval(tab.timer);
+    tab.timer.stop();
     tab.timer = 0;
   }
   terminalTabs.delete(tab.id);
@@ -2045,47 +2071,56 @@ function focusEditorFromTerminal() {
 /** 拉取某个标签的终端输出；会话结束后停止该标签的轮询。 */
 function pollTerminal(tab) {
   if (!tab || tab.timer || tab.closed) return;
-  tab.timer = window.setInterval(async () => {
-    if (tab.closed || !terminalTabs.has(tab.id)) return;
-    // 上一轮还没回来就跳过这一轮：60ms 的间隔短于一次桥接往返时，
-    // 旧写法会不停堆积在途请求，把渲染进程和 UI 线程一起拖住。
-    if (tab.polling) return;
-    tab.polling = true;
-    try {
-      const chunk = await invoke('terminal/read', {
-        sessionId: tab.id,
-        offset: tab.offset,
-        maximumLength: 131072,
-      }, 10000);
-      if (tab.closed || !terminalTabs.has(tab.id)) return;
-      if (chunk && typeof chunk.data === 'string' && chunk.data.length > 0) {
-        tab.instance?.write(chunk.data);
+  tab.timer = createTerminalPoller({
+    visible: () => !document.hidden && tab.id === activeTerminalId
+      && !!document.querySelector('.terminal-view'),
+    read: async () => {
+      if (tab.closed || !terminalTabs.has(tab.id)) return false;
+      // 切换标签会重建调度器，上一调度器的在途读取仍共用此会话守卫。
+      if (tab.polling) return false;
+      tab.polling = true;
+      try {
+        const chunk = await invoke('terminal/read', {
+          sessionId: tab.id,
+          offset: tab.offset,
+          maximumLength: 131072,
+        }, 10000);
+        if (tab.closed || !terminalTabs.has(tab.id)) return;
+        if (chunk && typeof chunk.data === 'string' && chunk.data.length > 0) {
+          tab.instance?.write(chunk.data);
+        }
+        if (chunk && typeof chunk.offset === 'number') {
+          tab.offset = chunk.offset;
+          if (tab.id === activeTerminalId) terminalOffset = chunk.offset;
+        }
+        window.__augitTerminalReadError = null;
+        window.__augitTerminalBacklog = chunk && typeof chunk.pending === 'number' ? chunk.pending : 0;
+        window.__augitTerminalNotifyError = chunk && chunk.notifyError ? chunk.notifyError : null;
+        window.__augitTerminalOutputEnded = !!(chunk && chunk.outputEnded === true);
+        if (chunk && (chunk.exited || !chunk.running)) {
+          tab.timer?.stop?.();
+          tab.timer = 0;
+          tab.exited = true;
+          tab.ready = false;
+          syncTerminalTabState();
+          if (tab.id === activeTerminalId) window.__augitTerminalExited = true;
+        }
+        return !!(chunk?.data?.length || chunk?.pending > 0);
+      } catch (error) {
+        // 单次读取失败不终止轮询，下次重试；留下诊断痕迹。
+        window.__augitTerminalReadError = String(error && error.message || error);
+        return false;
+      } finally {
+        tab.polling = false;
       }
-      if (chunk && typeof chunk.offset === 'number') {
-        tab.offset = chunk.offset;
-        if (tab.id === activeTerminalId) terminalOffset = chunk.offset;
-      }
-      window.__augitTerminalReadError = null;
-      window.__augitTerminalBacklog = chunk && typeof chunk.pending === 'number' ? chunk.pending : 0;
-      window.__augitTerminalNotifyError = chunk && chunk.notifyError ? chunk.notifyError : null;
-      window.__augitTerminalOutputEnded = !!(chunk && chunk.outputEnded === true);
-      if (chunk && (chunk.exited || !chunk.running)) {
-        window.clearInterval(tab.timer);
-        tab.timer = 0;
-        tab.exited = true;
-        tab.ready = false;
-        syncTerminalTabState();
-        if (tab.id === activeTerminalId) window.__augitTerminalExited = true;
-      }
-    } catch (error) {
-      // 单次读取失败不终止轮询，下次重试；留下诊断痕迹。
-      window.__augitTerminalReadError = String(error && error.message || error);
-    } finally {
-      tab.polling = false;
-    }
-  }, 60);
+    },
+  });
   if (tab.id === activeTerminalId) terminalTimer = tab.timer;
 }
+
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) activeTerminalTab()?.timer?.wake?.();
+});
 
 /** 终端面板出现时确保当前标签已有会话。 */
 async function ensureTerminal() {
@@ -2106,7 +2141,7 @@ async function ensureTerminal() {
 async function stopTerminal(tab = activeTerminalTab()) {
   if (!tab) return;
   if (tab.timer) {
-    window.clearInterval(tab.timer);
+    tab.timer.stop();
     tab.timer = 0;
   }
   tab.ready = false;
@@ -2145,7 +2180,7 @@ async function closeTerminalTabNow(id) {
   if (!tab) return;
   tab.closed = true;
   if (tab.timer) {
-    window.clearInterval(tab.timer);
+    tab.timer.stop();
     tab.timer = 0;
   }
   tab.ready = false;

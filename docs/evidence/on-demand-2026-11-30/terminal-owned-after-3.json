@@ -1,0 +1,293 @@
+{
+  "environment": {
+    "platform": "win32",
+    "release": "10.0.26200",
+    "cpu": "AMD Ryzen 7 8845HS w/ Radeon 780M Graphics     ",
+    "executable": "D:\\github\\Augit\\artifacts\\release-1.0.0-local-verify\\portable\\Augit\\Augit.exe",
+    "webRoot": "D:\\github\\Augit\\web",
+    "workspace": "D:\\github\\Augit",
+    "cdp": true,
+    "note": "工作集含共享页，Private Bytes 不是 USS；就绪由 CDP 观测，不等同屏幕首帧。"
+  },
+  "runs": [
+    {
+      "run": 0,
+      "port": 56677,
+      "cleanup": {
+        "survivors": []
+      },
+      "pid": 9628,
+      "readyMs": 2877.1235,
+      "gitReadyMs": 3890.8476,
+      "page": {
+        "marks": {
+          "info": 115,
+          "root": 116,
+          "status": 259
+        },
+        "terminalLoaded": false,
+        "nodes": 1669,
+        "resources": [
+          {
+            "name": "mockup.css",
+            "duration": 5.300000000745058,
+            "bytes": 0
+          },
+          {
+            "name": "large-text-view.js",
+            "duration": 5,
+            "bytes": 0
+          },
+          {
+            "name": "current-find.js",
+            "duration": 5,
+            "bytes": 0
+          },
+          {
+            "name": "image-preview.js",
+            "duration": 4.900000002235174,
+            "bytes": 0
+          },
+          {
+            "name": "live-data.js",
+            "duration": 5.199999999254942,
+            "bytes": 0
+          },
+          {
+            "name": "bridge.js",
+            "duration": 1.1000000014901161,
+            "bytes": 0
+          },
+          {
+            "name": "terminal-palette.js",
+            "duration": 1,
+            "bytes": 0
+          },
+          {
+            "name": "terminal-copy.js",
+            "duration": 1,
+            "bytes": 0
+          },
+          {
+            "name": "compact-dialog-focus.js",
+            "duration": 1,
+            "bytes": 0
+          },
+          {
+            "name": "terminal-geometry.js",
+            "duration": 2.099999997764826,
+            "bytes": 0
+          },
+          {
+            "name": "terminal-loader.js",
+            "duration": 2.900000002235174,
+            "bytes": 0
+          },
+          {
+            "name": "terminal-poller.js",
+            "duration": 2.900000002235174,
+            "bytes": 0
+          },
+          {
+            "name": "markdown.js",
+            "duration": 2.800000000745058,
+            "bytes": 0
+          },
+          {
+            "name": "native-modal-state.js",
+            "duration": 2.699999999254942,
+            "bytes": 0
+          },
+          {
+            "name": "ui-text.js",
+            "duration": 2.7999999970197678,
+            "bytes": 0
+          },
+          {
+            "name": "mockup.js",
+            "duration": 1.199999999254942,
+            "bytes": 0
+          },
+          {
+            "name": "JetBrainsMono-Regular.woff2",
+            "duration": 1.5,
+            "bytes": 0
+          }
+        ],
+        "errors": []
+      },
+      "idleProcesses": [
+        {
+          "id": 9628,
+          "parent": 19072,
+          "name": "Augit",
+          "started": "639316151939236406",
+          "workingSet": 66162688,
+          "privateBytes": 23912448,
+          "cpu": 1.109375
+        },
+        {
+          "id": 26504,
+          "parent": 9628,
+          "name": "msedgewebview2",
+          "started": "639316151942104249",
+          "workingSet": 121167872,
+          "privateBytes": 36450304,
+          "cpu": 0.84375
+        },
+        {
+          "id": 12556,
+          "parent": 26504,
+          "name": "msedgewebview2",
+          "started": "639316151942319146",
+          "workingSet": 16297984,
+          "privateBytes": 3252224,
+          "cpu": 0.09375
+        },
+        {
+          "id": 3380,
+          "parent": 26504,
+          "name": "msedgewebview2",
+          "started": "639316151943580869",
+          "workingSet": 488910848,
+          "privateBytes": 520089600,
+          "cpu": 2.53125
+        },
+        {
+          "id": 15476,
+          "parent": 26504,
+          "name": "msedgewebview2",
+          "started": "639316151943607607",
+          "workingSet": 46579712,
+          "privateBytes": 13598720,
+          "cpu": 0.171875
+        },
+        {
+          "id": 20400,
+          "parent": 26504,
+          "name": "msedgewebview2",
+          "started": "639316151943813146",
+          "workingSet": 24453120,
+          "privateBytes": 8163328,
+          "cpu": 0.03125
+        },
+        {
+          "id": 1656,
+          "parent": 26504,
+          "name": "msedgewebview2",
+          "started": "639316151944442692",
+          "workingSet": 149659648,
+          "privateBytes": 96882688,
+          "cpu": 0.625
+        },
+        {
+          "id": 23380,
+          "parent": 26504,
+          "name": "msedgewebview2",
+          "started": "639316151944636387",
+          "workingSet": 83091456,
+          "privateBytes": 38178816,
+          "cpu": 0.109375
+        }
+      ],
+      "terminalReadyMs": 2052.4030000000002,
+      "visibleIdleReads3s": 12,
+      "hiddenIdleReads3s": 3,
+      "terminalProcesses": [
+        {
+          "id": 9628,
+          "parent": 19072,
+          "name": "Augit",
+          "started": "639316151939236406",
+          "workingSet": 74616832,
+          "privateBytes": 29802496,
+          "cpu": 2
+        },
+        {
+          "id": 26504,
+          "parent": 9628,
+          "name": "msedgewebview2",
+          "started": "639316151942104249",
+          "workingSet": 121839616,
+          "privateBytes": 35729408,
+          "cpu": 0.9375
+        },
+        {
+          "id": 14684,
+          "parent": 9628,
+          "name": "conhost",
+          "started": "639316152033968075",
+          "workingSet": 10735616,
+          "privateBytes": 1978368,
+          "cpu": 0.015625
+        },
+        {
+          "id": 16576,
+          "parent": 9628,
+          "name": "powershell",
+          "started": "639316152034127041",
+          "workingSet": 74395648,
+          "privateBytes": 59600896,
+          "cpu": 0.703125
+        },
+        {
+          "id": 12556,
+          "parent": 26504,
+          "name": "msedgewebview2",
+          "started": "639316151942319146",
+          "workingSet": 16297984,
+          "privateBytes": 3252224,
+          "cpu": 0.09375
+        },
+        {
+          "id": 3380,
+          "parent": 26504,
+          "name": "msedgewebview2",
+          "started": "639316151943580869",
+          "workingSet": 330997760,
+          "privateBytes": 342126592,
+          "cpu": 3.09375
+        },
+        {
+          "id": 15476,
+          "parent": 26504,
+          "name": "msedgewebview2",
+          "started": "639316151943607607",
+          "workingSet": 46653440,
+          "privateBytes": 13611008,
+          "cpu": 0.203125
+        },
+        {
+          "id": 20400,
+          "parent": 26504,
+          "name": "msedgewebview2",
+          "started": "639316151943813146",
+          "workingSet": 24453120,
+          "privateBytes": 8163328,
+          "cpu": 0.03125
+        },
+        {
+          "id": 1656,
+          "parent": 26504,
+          "name": "msedgewebview2",
+          "started": "639316151944442692",
+          "workingSet": 169070592,
+          "privateBytes": 110813184,
+          "cpu": 1.15625
+        },
+        {
+          "id": 23380,
+          "parent": 26504,
+          "name": "msedgewebview2",
+          "started": "639316151944636387",
+          "workingSet": 81113088,
+          "privateBytes": 35897344,
+          "cpu": 0.109375
+        }
+      ],
+      "closeMs": 313.1522999999979,
+      "exitCode": 0
+    }
+  ],
+  "temporaryRemoved": true
+}

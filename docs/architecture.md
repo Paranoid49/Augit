@@ -12,6 +12,7 @@
 - 运行时依赖固定为 Microsoft WebView2 SDK `1.0.3650.58`、xterm.js `6.0.0`、`@xterm/addon-fit` `0.11.0`、ripgrep `15.2.0` 和 JetBrains Mono `2.304`（SIL OFL 1.1）。字体从独立开源仓库获取，四个WOFF2及许可证按SHA256锁定，视觉稿与运行时字节一致；WebView2实际加载后度量正文，加载失败沿回退链排版。按产品规格中2026-10-15用户裁决，等宽正文固定为随包JetBrains Mono 13，读取及保存时覆盖旧等宽偏好；界面外观按appearanceVersion迁移，随后保留用户的界面偏好。不引入前端构建链、包管理器或 Node.js 运行时；`web/` 下的文件按源码原样分发。
 - WebView2 通过 `SetVirtualHostNameToFolderMapping` 把一个虚拟主机映射到 `web/`，再导航到 `index.html`。不使用 `file://`，也不把界面资源释放到临时目录。
 - 界面资源按需读取，不在启动时枚举或预读整个 `web/`。
+- 终端的 xterm 脚本、fit 插件与样式由首次打开按需单飞加载，失败可重试；关闭或切换工作区后丢弃过期续接。输出读取保持单飞，有输出时 60ms，空闲逐步退避到可见 240ms、隐藏 1000ms，用户输入和重新显示立即唤醒；不改变会话生命周期或缓存语义。
 - 外壳在文档创建时注入错误收集脚本，把 `error` 与 `unhandledrejection` 记录到 `window.__augitErrors`，供验收套件断言「没有未捕获异常」。
 - 普通文本与 diff 都由 HTML 视图渲染，共用同一套 CSS 与交互绑定；不引入自绘文本控件，也不分发文本控件库。
 - 图片解码使用 Windows Imaging Component；首版只支持 PNG、JPEG/JPG 和 BMP，不支持 GIF 与 WebP 预览。
