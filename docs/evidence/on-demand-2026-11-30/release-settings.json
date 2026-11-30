@@ -1,0 +1,413 @@
+{
+  "executable": "D:\\github\\Augit\\artifacts\\on-demand-2026-11-30\\package\\portable\\Augit\\Augit.exe",
+  "root": "C:\\Users\\wl024\\AppData\\Local\\Temp\\Augit-settings-demand-cpapCm",
+  "platform": "10.0.26200",
+  "opens": [
+    {
+      "requestToReadyMs": 575.6000000014901,
+      "iteration": 0,
+      "preexisting": true,
+      "nativeReadyMs": 2514.8149000000003,
+      "observedReadyMs": 4561.589199999999,
+      "native": {
+        "active": true,
+        "presentation": {
+          "boundsSyncedMilliseconds": 0,
+          "cloakedMilliseconds": 0,
+          "controllerReadyMilliseconds": 58,
+          "controllerReadyThread": 2,
+          "controllerStartedMilliseconds": 22,
+          "controllerVisibleMilliseconds": 0,
+          "creationThread": 2,
+          "height": 1344,
+          "initialTheme": "light",
+          "navigationStartedMilliseconds": 134,
+          "prepareStartedMilliseconds": 0,
+          "preparedMilliseconds": 0,
+          "presentedMilliseconds": 2513,
+          "renderedMilliseconds": 0,
+          "renderedThread": 0,
+          "scriptReadyThread": 2,
+          "scriptRegistrationReadyMilliseconds": 133,
+          "scriptRegistrationStartedMilliseconds": 58,
+          "surfaceColor": "#E9EAEE",
+          "transitionsDisabledRequestAccepted": true,
+          "width": 2080,
+          "windowShownMilliseconds": 0,
+          "x": 220,
+          "y": 168
+        },
+        "ready": true,
+        "revision": 0,
+        "saving": false,
+        "surfaceColor": "#E9EAEE",
+        "visible": true,
+        "window": 7865794
+      },
+      "errors": [],
+      "focused": false,
+      "resources": [
+        {
+          "name": "/src/mockup.css",
+          "bytes": 0,
+          "duration": 7.400000002235174,
+          "fileBytes": 240872
+        },
+        {
+          "name": "/src/ui-foundation.js",
+          "bytes": 0,
+          "duration": 7.299999997019768,
+          "fileBytes": 36024
+        },
+        {
+          "name": "/src/settings-view.js",
+          "bytes": 0,
+          "duration": 17.5,
+          "fileBytes": 11734
+        },
+        {
+          "name": "/src/settings-surface.js",
+          "bytes": 0,
+          "duration": 6.399999998509884,
+          "fileBytes": 3348
+        },
+        {
+          "name": "/src/bridge.js",
+          "bytes": 0,
+          "duration": 2.800000000745058,
+          "fileBytes": 3943
+        },
+        {
+          "name": "/src/settings-controller.js",
+          "bytes": 0,
+          "duration": 2.5,
+          "fileBytes": 40369
+        },
+        {
+          "name": "/src/ui-text.js",
+          "bytes": 0,
+          "duration": 2.300000000745058,
+          "fileBytes": 31218
+        },
+        {
+          "name": "/vendor/jetbrains-mono/JetBrainsMono-Regular.woff2",
+          "bytes": 0,
+          "duration": 1.5,
+          "fileBytes": 92164
+        }
+      ],
+      "navigation": [
+        {
+          "interactive": 2037.1000000014901,
+          "loaded": 2052.2000000029802
+        }
+      ],
+      "nodes": 75,
+      "closeMs": 120.67230000000018
+    },
+    {
+      "requestToReadyMs": 241.59999999776483,
+      "iteration": 1,
+      "preexisting": true,
+      "nativeReadyMs": 1937.5028000000002,
+      "observedReadyMs": 3993.7029,
+      "native": {
+        "active": true,
+        "presentation": {
+          "boundsSyncedMilliseconds": 0,
+          "cloakedMilliseconds": 0,
+          "controllerReadyMilliseconds": 41,
+          "controllerReadyThread": 2,
+          "controllerStartedMilliseconds": 3,
+          "controllerVisibleMilliseconds": 0,
+          "creationThread": 2,
+          "height": 1344,
+          "initialTheme": "light",
+          "navigationStartedMilliseconds": 100,
+          "prepareStartedMilliseconds": 0,
+          "preparedMilliseconds": 0,
+          "presentedMilliseconds": 4504,
+          "renderedMilliseconds": 0,
+          "renderedThread": 0,
+          "scriptReadyThread": 2,
+          "scriptRegistrationReadyMilliseconds": 99,
+          "scriptRegistrationStartedMilliseconds": 41,
+          "surfaceColor": "#E9EAEE",
+          "transitionsDisabledRequestAccepted": true,
+          "width": 2080,
+          "windowShownMilliseconds": 0,
+          "x": 220,
+          "y": 168
+        },
+        "ready": true,
+        "revision": 1,
+        "saving": false,
+        "surfaceColor": "#E9EAEE",
+        "visible": true,
+        "window": 7801834
+      },
+      "errors": [],
+      "focused": false,
+      "resources": [
+        {
+          "name": "/src/mockup.css",
+          "bytes": 0,
+          "duration": 7.600000001490116,
+          "fileBytes": 240872
+        },
+        {
+          "name": "/src/ui-foundation.js",
+          "bytes": 0,
+          "duration": 7.099999997764826,
+          "fileBytes": 36024
+        },
+        {
+          "name": "/src/settings-view.js",
+          "bytes": 0,
+          "duration": 8.699999999254942,
+          "fileBytes": 11734
+        },
+        {
+          "name": "/src/settings-surface.js",
+          "bytes": 0,
+          "duration": 7,
+          "fileBytes": 3348
+        },
+        {
+          "name": "/src/bridge.js",
+          "bytes": 0,
+          "duration": 2.600000001490116,
+          "fileBytes": 3943
+        },
+        {
+          "name": "/src/settings-controller.js",
+          "bytes": 0,
+          "duration": 2.099999997764826,
+          "fileBytes": 40369
+        },
+        {
+          "name": "/src/ui-text.js",
+          "bytes": 0,
+          "duration": 2.300000000745058,
+          "fileBytes": 31218
+        },
+        {
+          "name": "/vendor/jetbrains-mono/JetBrainsMono-Regular.woff2",
+          "bytes": 0,
+          "duration": 1.7999999970197678,
+          "fileBytes": 92164
+        }
+      ],
+      "navigation": [
+        {
+          "interactive": 2038.300000000745,
+          "loaded": 2048.5
+        }
+      ],
+      "nodes": 75,
+      "closeMs": 484.8592000000008
+    },
+    {
+      "requestToReadyMs": 238.10000000149012,
+      "iteration": 2,
+      "preexisting": true,
+      "nativeReadyMs": 1738.0945000000029,
+      "observedReadyMs": 3785.910600000003,
+      "native": {
+        "active": true,
+        "presentation": {
+          "boundsSyncedMilliseconds": 0,
+          "cloakedMilliseconds": 0,
+          "controllerReadyMilliseconds": 43,
+          "controllerReadyThread": 2,
+          "controllerStartedMilliseconds": 4,
+          "controllerVisibleMilliseconds": 0,
+          "creationThread": 2,
+          "height": 1344,
+          "initialTheme": "light",
+          "navigationStartedMilliseconds": 107,
+          "prepareStartedMilliseconds": 0,
+          "preparedMilliseconds": 0,
+          "presentedMilliseconds": 4642,
+          "renderedMilliseconds": 0,
+          "renderedThread": 0,
+          "scriptReadyThread": 2,
+          "scriptRegistrationReadyMilliseconds": 106,
+          "scriptRegistrationStartedMilliseconds": 43,
+          "surfaceColor": "#E9EAEE",
+          "transitionsDisabledRequestAccepted": true,
+          "width": 2080,
+          "windowShownMilliseconds": 0,
+          "x": 220,
+          "y": 168
+        },
+        "ready": true,
+        "revision": 2,
+        "saving": false,
+        "surfaceColor": "#E9EAEE",
+        "visible": true,
+        "window": 4851146
+      },
+      "errors": [],
+      "focused": false,
+      "resources": [
+        {
+          "name": "/src/mockup.css",
+          "bytes": 0,
+          "duration": 10.699999999254942,
+          "fileBytes": 240872
+        },
+        {
+          "name": "/src/ui-foundation.js",
+          "bytes": 0,
+          "duration": 11.799999997019768,
+          "fileBytes": 36024
+        },
+        {
+          "name": "/src/settings-view.js",
+          "bytes": 0,
+          "duration": 10.800000000745058,
+          "fileBytes": 11734
+        },
+        {
+          "name": "/src/settings-surface.js",
+          "bytes": 0,
+          "duration": 9.900000002235174,
+          "fileBytes": 3348
+        },
+        {
+          "name": "/src/bridge.js",
+          "bytes": 0,
+          "duration": 2.199999999254942,
+          "fileBytes": 3943
+        },
+        {
+          "name": "/src/settings-controller.js",
+          "bytes": 0,
+          "duration": 1.800000000745058,
+          "fileBytes": 40369
+        },
+        {
+          "name": "/src/ui-text.js",
+          "bytes": 0,
+          "duration": 1.4000000022351742,
+          "fileBytes": 31218
+        },
+        {
+          "name": "/vendor/jetbrains-mono/JetBrainsMono-Regular.woff2",
+          "bytes": 0,
+          "duration": 1.6000000014901161,
+          "fileBytes": 92164
+        }
+      ],
+      "navigation": [
+        {
+          "interactive": 2036.199999999255,
+          "loaded": 2045.0999999977648
+        }
+      ],
+      "nodes": 75,
+      "closeMs": 494.15200000000186
+    }
+  ],
+  "limitation": "CDP 与原生状态计时，不是桌面像素首帧；工作集含共享页。",
+  "hashes": {
+    "index.html": "b05c793d1720101547c45f9c581e02749c90fe714ce1c7e8a403d74de2b94bda",
+    "settings-surface.html": "dd4c9469b854496d13cb59f0c0274e522f8cdc761e8fc7193c258a834f14751c",
+    "src/live-data.js": "967fc926c15f9b3cdf81bed90b63bb2b1cda62d29d1ea67f0922931a4541ef6e",
+    "src/mockup.js": "664942ad4ca9196e299621701b3f82a90ecdb83cd35275b0926e64e603c3ef62",
+    "src/settings-controller.js": "3e1fdf5a24c386957099a5ba54603c1b8a841cdbfe94880d94ed66c18370a300",
+    "src/settings-surface.js": "e179d14f98d51a74e2ed30cdfaba7de8f2cf799c762f91fe60e05264f55a0113",
+    "src/ui-foundation.js": "bd46bc57ed574dd0002f2a2fa00cbff76939b0c548606519f07b3cb32568d692",
+    "src/settings-view.js": "947445f070ea0e323b56a529b7981f996a3e3881a0197696864e46a78e83630f",
+    "executable": "dfe33cd23f07280c16c8a792b36350c79d1dfb1fec5e88207fdf22f349299a42"
+  },
+  "port": 49672,
+  "pid": 26512,
+  "mainReadyMs": 3792.3143,
+  "focusDiagnostic": {
+    "active": "<body data-scene=\"main-project\" data-settings-surface=\"true\" data-typography-preview=\"ready\">\n  <script>\n    (() => {\n      const theme = new URLSearchParams(window.location.search).get(\"theme\") || \"light\";\n      document.documentElement.dataset.theme = theme;\n    })();\n  </script>\n  <div id=\"app\"><main class=\"augit-window settings-surface\"><div class=\"overlay-layer live-overlay settings-window\" data-augit-overlay=\"\"><div class=\"overlay-layer\" data-augit-overlay=\"\"><div class=\"scrim\"></div><section class=\"dialog wide dialog-xl settings-dialog\" role=\"dialog\" aria-label=\"Settings — Augit\" aria-busy=\"false\" data-settings-state=\"draft\" data-native-window=\"true\"><div class=\"dialog-header\"><span>Settings — Augit</span><span class=\"grow\"></span><a class=\"icon-button\" href=\"main-project.html\" aria-label=\"Close\" title=\"Close\"><svg class=\"augit-toolbar-icon\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" data-augit-icon=\"x\"><path stroke-width=\"1\" d=\"m3.5 12.5 9-9m0 9-9-9\"></path></svg></a></div><div class=\"dialog-body\"><div class=\"settings-layout live-settings\"><nav class=\"settings-nav\"><input class=\"search-field\" placeholder=\"Search settings\" style=\"width:100%;margin-bottom:10px\" data-settings-filter=\"true\" aria-label=\"Search settings\" value=\"\"><div class=\"settings-nav-tree\"><div class=\"tree-row settings-nav-group\">Appearance &amp; Behavior</div><div class=\"tree-row depth-1 selected\" data-settings-page=\"appearance\">Appearance</div><div class=\"tree-row depth-1\" data-settings-page=\"file-view\">File View</div><div class=\"tree-row\" data-settings-page=\"git\">Git</div><div class=\"tree-row\" data-settings-page=\"terminal\">Terminal</div></div></nav><div class=\"settings-page\" data-settings-page-body=\"appearance\"><div class=\"settings-page-header\"><nav class=\"settings-breadcrumbs\" aria-label=\"Settings location\"><span>Appearance &amp; Behavior</span><span class=\"breadcrumb-arrow\"><svg class=\"augit-toolbar-icon\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" data-augit-icon=\"chevron-right\"><path d=\"m6 4.5 3.5 3.5-3.5 3.5\"></path></svg></span><span>Appearance</span></nav><div class=\"settings-navigation\"><button type=\"button\" class=\"icon-button\" data-settings-nav=\"back\" aria-label=\"Back\" disabled=\"\" title=\"Back\"><svg class=\"augit-toolbar-icon\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" data-augit-icon=\"arrow-left\"><path d=\"M14 8H3.9M6.35 3.65 2 8l4.35 4.35\"></path></svg></button><button type=\"button\" class=\"icon-button\" data-settings-nav=\"forward\" aria-label=\"Forward\" disabled=\"\" title=\"Forward\"><svg class=\"augit-toolbar-icon\" viewBox=\"0 0 16 16\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" data-augit-icon=\"arrow-right\"><path d=\"M2 8h10.1M9.65 3.65 14 8l-4.35 4.35\"></path></svg></button></div></div><div class=\"settings-content\"><section class=\"settings-group\"><div class=\"form-grid\"><label>Theme</label><select class=\"select-field\" data-setting=\"theme\"><option value=\"System\" selected=\"\">Sync with Windows</option><option value=\"Light\">Light</option><option value=\"Dark\">Dark</option></select><label></label><span class=\"commit-meta\">The theme covers the main UI and previews; fonts only affect display.</span><label>UI font</label><div class=\"font-setting\" data-settings-search=\"UI font Microsoft YaHei UI Size\"><span data-fixed-ui-font=\"\" title=\"Microsoft YaHei UI; if unavailable, Segoe UI is used automatically.\">Microsoft YaHei UI</span><label for=\"ui-font-size\">Size</label><input id=\"ui-font-size\" type=\"number\" min=\"9\" max=\"40\" class=\"text-field\" data-setting=\"fontSize\" value=\"15\"></div><label></label><span class=\"commit-meta\">The UI font is fixed to Microsoft YaHei UI (silent Segoe UI fallback); only the size is adjustable. It applies to the tree, tabs, tool windows, menus, buttons, status bar, and Markdown body.</span><label></label><span class=\"commit-meta\">Restore the last workspace and tabs at startup.</span></div><div class=\"button-row\"><button type=\"button\" class=\"secondary-button\" data-restore-reference=\"\">Restore Reference Appearance</button></div></section></div></div></div></div><div class=\"dialog-footer\"><span class=\"footer-help\"></span><button type=\"button\" class=\"primary-button\" data-settings-action=\"save\" aria-disabled=\"false\">OK</button><button type=\"button\" class=\"secondary-button\" data-settings-action=\"cancel\">Cancel</button><button type=\"button\" class=\"secondary-button\" data-settings-action=\"apply\" disabled=\"\" aria-disabled=\"true\">Apply</button></div></section></div></div></main></div>\n\n\n</body>",
+    "filters": [
+      "<input class=\"search-field\" placeholder=\"Search settings\" style=\"width:100%;margin-bottom:10px\" data-settings-filter=\"true\" aria-label=\"Search settings\" value=\"\">"
+    ],
+    "ready": true,
+    "settingsReady": true
+  },
+  "processes": [
+    {
+      "id": 26512,
+      "parent": 13920,
+      "name": "Augit",
+      "started": "639316196212571539",
+      "workingSet": 74207232,
+      "privateBytes": 24891392,
+      "cpu": 2.5625
+    },
+    {
+      "id": 22552,
+      "parent": 26512,
+      "name": "msedgewebview2",
+      "started": "639316196215663139",
+      "workingSet": 143138816,
+      "privateBytes": 42971136,
+      "cpu": 2.25
+    },
+    {
+      "id": 10188,
+      "parent": 22552,
+      "name": "msedgewebview2",
+      "started": "639316196215887662",
+      "workingSet": 16326656,
+      "privateBytes": 3293184,
+      "cpu": 0.046875
+    },
+    {
+      "id": 19928,
+      "parent": 22552,
+      "name": "msedgewebview2",
+      "started": "639316196217222735",
+      "workingSet": 395771904,
+      "privateBytes": 382840832,
+      "cpu": 2.921875
+    },
+    {
+      "id": 20036,
+      "parent": 22552,
+      "name": "msedgewebview2",
+      "started": "639316196217249218",
+      "workingSet": 46739456,
+      "privateBytes": 13611008,
+      "cpu": 0.1875
+    },
+    {
+      "id": 26440,
+      "parent": 22552,
+      "name": "msedgewebview2",
+      "started": "639316196217475239",
+      "workingSet": 24678400,
+      "privateBytes": 8196096,
+      "cpu": 0.046875
+    },
+    {
+      "id": 24016,
+      "parent": 22552,
+      "name": "msedgewebview2",
+      "started": "639316196218020567",
+      "workingSet": 112930816,
+      "privateBytes": 61558784,
+      "cpu": 0.625
+    },
+    {
+      "id": 20028,
+      "parent": 22552,
+      "name": "msedgewebview2",
+      "started": "639316196439169505",
+      "workingSet": 72232960,
+      "privateBytes": 29089792,
+      "cpu": 0.265625
+    }
+  ],
+  "exitCode": 0,
+  "survivors": [],
+  "temporaryRemoved": true
+}

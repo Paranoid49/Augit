@@ -109,6 +109,7 @@ internal sealed partial class ShellWindow : IDisposable
     public ShellWindow(ShellOptions options, WindowPlacementSettings? savedPlacement = null, ShellWindow? settingsOwner = null)
     {
         _settingsOwner = settingsOwner;
+        TraceStartupStage("window-create-start");
         TraceSettingsStage("created");
         _options = options;
         _savedPlacement = savedPlacement ?? new();
@@ -137,6 +138,7 @@ internal sealed partial class ShellWindow : IDisposable
         }
 
         LiveWindows[_window] = this;
+        TraceStartupStage("window-created");
 
         // 关键：CreateWindowEx 内部会先发一次 WM_NCCALCSIZE，那时窗口还没登记，
         // 只能由默认过程按 caption + 边框算出非客户区，原生标题栏与按钮就是这么出现的
@@ -546,6 +548,8 @@ internal sealed partial class ShellWindow : IDisposable
                 if (!_mainContentReady)
                 {
                     _mainContentReady = true;
+                    TraceStartupStage("content-ready");
+                    _ = StartupStageTrace.Current.ExportAsync();
                     ScheduleSettingsPrewarm();
                 }
                 return WindowState();
@@ -909,10 +913,16 @@ internal sealed partial class ShellWindow : IDisposable
         }
     }
 
+    private void TraceStartupStage(string stage)
+    {
+        if (_settingsOwner is null) StartupStageTrace.Current.Record(stage);
+    }
+
     private async Task InitializeWebViewAsync()
     {
         try
         {
+            TraceStartupStage("webview-init-start");
             EnsureLoaderLoaded();
             // 显式 --user-data-folder 优先（审计隔离浏览器状态）；显式目录的父目录
             // 可能还存放用户数据，不能按默认规则清理其中的临时会话。
@@ -932,7 +942,9 @@ internal sealed partial class ShellWindow : IDisposable
                 environmentOptions.AdditionalBrowserArguments = browserArguments;
             }
 
+            TraceStartupStage("environment-start");
             _environment = _settingsOwner?._environment ?? await CoreWebView2Environment.CreateAsync(null, userDataFolder, environmentOptions);
+            TraceStartupStage("environment-ready");
             // 等待环境期间主窗可能已关闭；不能再用已归零的HWND创建控制器。
             if (_disposed) return;
             if (_settingsOwner is not null) _settingsControllerStartedMilliseconds = _settingsStartupClock.ElapsedMilliseconds;
@@ -941,6 +953,7 @@ internal sealed partial class ShellWindow : IDisposable
             Task<CoreWebView2Controller> controllerCreation = _environment.CreateCoreWebView2ControllerAsync(_window);
             TraceSettingsStage("controller-create-issued");
             _controller = await controllerCreation;
+            TraceStartupStage("controller-ready");
             TraceSettingsStage("controller-create-end");
             if (_settingsOwner is not null) _settingsControllerReadyMilliseconds = _settingsStartupClock.ElapsedMilliseconds;
             if (_settingsOwner is not null) _settingsControllerReadyThread = Environment.CurrentManagedThreadId;
@@ -965,6 +978,7 @@ internal sealed partial class ShellWindow : IDisposable
                 + "addEventListener('unhandledrejection',e=>window.__augitErrors.push('reject:'+String(e.reason&&e.reason.message||e.reason)));");
             if (_settingsOwner is not null) _settingsScriptRegistrationReadyMilliseconds = _settingsStartupClock.ElapsedMilliseconds;
             TraceSettingsStage("script-register-end");
+            TraceStartupStage("script-ready");
             if (_settingsOwner is not null) _settingsScriptReadyThread = Environment.CurrentManagedThreadId;
             // 注册脚本也是异步边界，销毁路径已负责释放控制器，迟到续接不得继续映射或导航。
             if (_disposed) return;
@@ -984,6 +998,7 @@ internal sealed partial class ShellWindow : IDisposable
             SyncBounds();
             if (_settingsOwner is not null) _settingsNavigationStartedMilliseconds = _settingsStartupClock.ElapsedMilliseconds;
             TraceSettingsStage("navigation-start");
+            TraceStartupStage("navigation-start");
             webView.Navigate($"https://{DefaultVirtualHost}/{EntryDocument(_settingsOwner is not null)}{BuildQuery()}");
         }
         catch (Exception exception)
@@ -1021,6 +1036,7 @@ internal sealed partial class ShellWindow : IDisposable
             }
             if (eventArgs.IsSuccess)
             {
+                TraceStartupStage("navigation-completed");
                 return;
             }
             if (_settingsOwner is not null) { FailSettingsInitialization(new InvalidOperationException("设置导航失败。")); return; }

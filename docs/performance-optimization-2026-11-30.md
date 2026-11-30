@@ -12,7 +12,7 @@
 | 设置页精简与预热 | 第三批完成，见下文 |
 | 当前 Diff/文件刷新与 Git 查询解耦 | 第二批完成，见下文 |
 | 大文件软换行可见行渲染 | 第四批完成，见下文 |
-| 便携版启动阶段与首帧波动 | 待分析；CDP 就绪不等同屏幕首帧 |
+| 便携版启动阶段与首帧波动 | 第五批完成分段调查；`.local` 导航延迟经隔离对照支持，正式域名未迁移 |
 
 ## 第一批：终端
 
@@ -154,3 +154,80 @@ node tools/audit/live-shell.spec.cjs $pw --large-text-only
 node tools/audit/measure-wrap-on-demand.cjs $pw artifacts/release-1.0.0-local-verify/portable/Augit/Augit.exe artifacts/wrap-recheck.json D:/github/Augit/web
 # 基线在末尾加 dfecc6c；脚本自行关闭测试外壳并删除隔离文件，手动启停见第一批。
 ```
+
+## 第五批：启动分段调查与最终便携包复验
+
+新增 `StartupStageTrace`：仅当 `AUGIT_STARTUP_TRACE_DIRECTORY` 指向已经存在的绝对目录时启用，最多记录32个阶段，使用单调时钟并异步导出一次。记录主程序、原生窗口、WebView2环境、控制器、脚本注册、导航与主内容就绪；不记录文件内容，也不改变启动成功判定。网页另有5个 `performance.mark`，分别表示启动、工作区就绪、渲染器就绪、交互就绪及获得绘制机会。`Main` 之前的运行时加载不在原生计时范围内，`content-ready` 和动画帧回调均不等同桌面像素首帧。
+
+### 桌面像素与原生阶段
+
+`measure-startup-screen.ps1` 使用独立小仓库、60行文本、独立设置和浏览器 profile，无CDP，按新建/复用profile成对启动。持续采样6.5秒，比较编辑区采样点与最终正文图像，差异小于0.5%且处于前台时登记相邻采样区间。名义等待33ms，实际包含像素读取开销，间隔约140–170ms；这不是60fps视频、OCR或输入延迟测试，也不是操作系统冷缓存测试。8张最终图像已人工检查，均为测试文本正文，见 [截图总览](evidence/on-demand-2026-11-30/startup-contact.png)。
+
+| 模式 | 正文像素首次匹配最终状态的区间 ms |
+| --- | --- |
+| 新profile，第1/2/3对 | [3296.4,3459.3] / [3180.9,3331.2] / [3271.0,3405.6] |
+| 复用profile，第1/2/3对 | [2856.8,3002.7] / [2876.4,3045.9] / [2912.5,3064.7] |
+
+主窗口从进程启动到发现约269–371ms。以原生追踪起点计，环境就绪181–232ms，控制器446–491ms，导航本身2067–2106ms；内容就绪为新profile约3088–3123ms、复用约2701–2721ms。profile复用差异主要出现在导航完成到内容就绪这一段，本轮没有进一步归因到某个浏览器内部组件。
+
+带CDP的最终便携包终端复验提供另一条时间线：HTML `responseEnd=9ms`，首批CSS/JS请求约2012ms才开始，自身请求仅约1–6ms；网页启动标记2033.8ms，工作区2171.7ms，渲染器2240.9ms，交互2247.0ms，绘制机会2253.9ms。无CDP也有约2秒导航耗时，因此不能只归咎于CDP或JS体积。
+
+### `.local` 域名隔离对照
+
+[微软 SetVirtualHostNameToFolderMapping 文档](https://learn.microsoft.com/en-us/dotnet/api/microsoft.web.webview2.core.corewebview2.setvirtualhostnametofoldermapping) 明确写道：使用 `.local` 顶级域名可能造成导航延迟，建议尽可能避免。Augit 当前映射为 `augit.local`。
+
+临时仅将 `ShellWindow.DefaultVirtualHost` 改为 `augit.test`，以同一源码、Release、自包含.NET 10.0.11构建单独实验目录；构建后立即还原源码。无CDP的一对对照：新profile正文区间[1326.3,1469.7]ms、复用[855.4,997.6]ms；导航分别105.5ms和78.2ms，原生内容就绪分别1140.3ms和708.8ms。这个有限对照强烈支持 `.local` 是当前约2秒固定导航等待的原因，但没有证明所有设备或所有启动波动都由它引起。
+
+**正式域名未改，也不把实验提速计入交付版本。** 直接换源会隔离已有 `localStorage`，其中存有 `augit.project.colors` 和 `augit.log.text.history`。后续实施应先设计可重试、保留旧数据的迁移，再验证升级前后颜色、历史和回滚行为。本次目标中的“调查并拆分”已形成证据，未把有数据迁移影响的产品改动混入诊断批次。实验DLL哈希保存在 `startup-source-sha256.json`，实验目录的删除被自动审批拒绝，仍留在 `artifacts/on-demand-2026-11-30/host-test`，不得当作交付版本使用。日常Release输出已经强制重建（20.64s，零警告错误），使用原来的 `.local` 域名。
+
+有效原始报告为 [正常域名三对](evidence/on-demand-2026-11-30/startup-screen-matrix/report.json) 和 [实验域名一对](evidence/on-demand-2026-11-30/startup-host-test/report.json)。早期按白色/深色比例识别正文的 `startup-screen`、`startup-screen-final` 数据会误认背后窗口，全部作废；不纳入上述区间。当前判据的测试明确覆盖背后相同像素、前台空白、末帧失去前台和尺寸变化；最终正文仍需人工检查。
+
+### 最终包与验证范围
+
+正式构建脚本生成的本地验收包为 `artifacts/on-demand-2026-11-30/release/Augit-1.0.0-win-x64-portable.zip`，39,308,219字节，SHA256 `1e88dbd15573f34292aa12c1361357dc05cc189511658778eb11dbd16632dc14`。它是本轮本地验证产物，未发布或安装替换用户版本。信息版本为 `1.0.0+8589dd0`，实际还包含本批当时未提交的启动诊断，不能仅凭版本字符串重建它；对应源码哈希另行入库。`verify-portable-package -SkipLaunch` 检查资源集合、哈希和版本通过，真实启动由下列独立复验覆盖。
+
+| 最终包复验 | 结果 |
+| --- | --- |
+| 终端 | 页面就绪2888.2ms，终端首次2179.7ms；可见/隐藏空闲读取每3秒12/3次，输入输出与关闭通过 |
+| 设置 | 请求JS共126,636字节；三次request→ready为575.6/241.6/238.1ms；分类、Apply、主题取消、重开通过，初始搜索焦点仍未通过 |
+| 8万行软换行 | 同步18.4/10.3/7.8ms，含双帧2002.4/1482.8/1480.2ms，行节点18/25/25；末尾定位与全文复制通过 |
+| 普通文件刷新 | 正常108.6/69.7/111.8ms，延迟Git查询1500ms时32.4/39.0/53.6ms；当前正文不等待无关Git |
+
+四项报告 `release-*.json` 均保存PID、端口和退出检查；退出码0、无归属进程残留、临时目录已删。终端复验直接使用包内默认web；另外三项显式指向同一包内web，没有以工作区web替换。真实Diff刷新本轮仍只在浏览器受控场景验证，不能扩大为新包全部Diff组合的实机验收。
+
+阶段性收尾触发一次完整Shell测试：288/288通过（12s），受影响Node集合102/102通过（2.01s），四组浏览器18+12+34+19项通过。强制全解构建28.77s，零警告错误；4个本批C#文件格式检查、JS语法、六对共享资产、35个PowerShell脚本编码与空白检查通过。没有重复运行无关Core/Infrastructure全量测试。早先登记的Diff连接尖端、两个菜单脚本和预览横幅旧文案失败仍是未解决项，不能声称整个仓库全绿。
+
+本批仅 `live-data.js` MD5 从 `004C6130DF95EF51C00DEB51C809224A` 变为 `05D4E8C8988CDBA3198924BFDCDCECB6`；`mockup.js=C7ACE35A0151361D3B69DC996F9DFAFF`、`mockup.css=24AEFD00F7F3039F3D5C98F33C6CA56A`、`bridge.js=457EC3159FC3A91F727C20E27F43207E` 未变。所有计时只代表本机Windows 11、200%DPI环境；Windows 10、混合DPI、NVDA连续全文朗读、极端长单行和持续大吞吐未完成验证。没有稳定启动、设置首次打开或内存改善的证据。
+
+### 复验、启停与资源清理
+
+在仓库根目录运行，`$pw` 取第一批定义。脚本保留本次创建的进程对象，正常发送关闭，`finally` 检查退出并删除独立profile；禁止按进程名称或疑似PID树结束用户应用。
+
+```powershell
+$exe = 'D:/github/Augit/artifacts/on-demand-2026-11-30/package/portable/Augit/Augit.exe'
+$web = 'D:/github/Augit/artifacts/on-demand-2026-11-30/package/portable/Augit/web'
+powershell -NoProfile -File tools/audit/measure-startup-screen.ps1 -Exe $exe -Output artifacts/startup-recheck -Pairs 3
+node tools/audit/measure-on-demand.cjs $pw $exe D:/github/Augit artifacts/terminal-recheck.json 1
+node tools/audit/measure-settings-on-demand.cjs $pw $exe artifacts/settings-recheck.json $web
+node tools/audit/measure-wrap-on-demand.cjs $pw $exe artifacts/wrap-recheck.json $web
+node tools/audit/measure-refresh-decoupling.cjs $pw $exe artifacts/refresh-recheck.json $web
+node --test tools/audit/startup-screen-analysis.test.cjs
+dotnet test tests/Augit.Shell.Tests --no-build --no-restore
+```
+
+手动启动与停止使用独立状态，避免激活用户现有实例；关闭后才删除自己创建的目录：
+
+```powershell
+$auditRoot = Join-Path ([IO.Path]::GetTempPath()) ('Augit-manual-' + [Guid]::NewGuid().ToString('N'))
+[void][IO.Directory]::CreateDirectory($auditRoot)
+$testProcess = Start-Process -FilePath $exe -ArgumentList @('--workspace D:/github/Augit', '--no-session-restore', ('--settings-file "' + $auditRoot + '/settings.json"'), ('--user-data-folder "' + $auditRoot + '/profile"')) -WindowStyle Hidden -PassThru
+# 停止命令：只关闭上面创建的实例；未退出时不删除目录。
+if (-not $testProcess.HasExited) { [void]$testProcess.CloseMainWindow(); [void]$testProcess.WaitForExit(15000) }
+if ($testProcess.HasExited) { $testProcess.Dispose(); Remove-Item -LiteralPath $auditRoot -Recurse -Force }
+```
+
+本轮早期进程归属事故见第一批，实际误关用户GameViewer及其crashpad_handler，不能以之后测试通过抵消。最终核对保留用户原有 `D:\Augit\Augit.exe`（PID12008）；测试应用、服务器和构建进程均已结束。有效JSON/PNG与验收包属于明确保留的交付证据。
+
+仍有两处任务临时目录未能删除：`C:\Users\wl024\AppData\Local\Temp\Augit-refresh-perf-2UN2Lk` 与 `C:\Users\wl024\AppData\Local\Temp\Augit-startup-screen-6711574bb2124726990f64eea00baf95`。精确删除被自动审批以“blocked by policy”拒绝，未改用其它工具绕过；相关测试进程已退出。清理要求因此尚未全部完成，不能把Goal标为全部完成，也不能宣称零临时残留。
+
+收尾删除任务产物目录的命令也被自动审批以“blocked by policy”拒绝，命令未执行。以下目录仍留在 `D:\github\Augit\artifacts\on-demand-2026-11-30`：`host-test`、`icons`、`large-preview`、`startup-screen`、`startup-screen-final`、`startup-screen-equivalent`。其中前者是仅供对照的实验构建；其余为已作废或已被正式证据替代的截图/诊断材料。未换用其它工具删除。最终端口61958、49672、62485、63315均无监听者，任务测试进程未残留；原有Augit仍为PID12008。其他原始JSON与日志保留用于审计成功及失败过程，只有正文明确引用的有效样本参与结论。

@@ -1,0 +1,24 @@
+{
+  "startedAt": "2026-11-30T15:03:21.7686365+08:00",
+  "portableZip": "D:\\github\\Augit\\artifacts\\on-demand-2026-11-30\\release\\Augit-1.0.0-win-x64-portable.zip",
+  "portableZipSize": 39308219,
+  "portableZipSha256": "1e88dbd15573f34292aa12c1361357dc05cc189511658778eb11dbd16632dc14",
+  "expectedVersion": "1.0.0",
+  "extractedRoot": "D:\\github\\Augit\\artifacts\\on-demand-2026-11-30\\package\\portable\\Augit",
+  "missingFiles": [],
+  "extraTopLevel": [],
+  "webMismatches": [],
+  "versionChecks": {
+    "exeProductVersion": "1.0.0+8589dd0467dd975d8538a78d505cfb92b0b4a44b",
+    "exeFileVersion": "1.0.0.0",
+    "productName": "Augit",
+    "Augit.dll": "1.0.0+8589dd0467dd975d8538a78d505cfb92b0b4a44b",
+    "Augit.Core.dll": "1.0.0+8589dd0467dd975d8538a78d505cfb92b0b4a44b",
+    "Augit.Infrastructure.dll": "1.0.0+8589dd0467dd975d8538a78d505cfb92b0b4a44b"
+  },
+  "launch": {},
+  "cleanup": {},
+  "result": "PASS",
+  "finishedAt": "2026-11-30T15:03:28.4927381+08:00",
+  "failures": []
+}

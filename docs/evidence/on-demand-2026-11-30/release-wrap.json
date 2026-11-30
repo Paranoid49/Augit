@@ -1,0 +1,53 @@
+{
+  "executable": "D:\\github\\Augit\\artifacts\\on-demand-2026-11-30\\package\\portable\\Augit\\Augit.exe",
+  "root": "C:\\Users\\wl024\\AppData\\Local\\Temp\\Augit-wrap-demand-TLTlaT",
+  "platform": "10.0.26200",
+  "samples": [
+    {
+      "ms": 2002.3999999985099,
+      "synchronousMs": 18.399999998509884,
+      "rows": 18,
+      "wrap": true,
+      "virtual": true,
+      "visibility": "visible",
+      "focused": true
+    },
+    {
+      "ms": 1482.800000000745,
+      "synchronousMs": 10.300000000745058,
+      "rows": 25,
+      "wrap": true,
+      "virtual": true,
+      "visibility": "visible",
+      "focused": true
+    },
+    {
+      "ms": 1480.199999999255,
+      "synchronousMs": 7.799999997019768,
+      "rows": 25,
+      "wrap": true,
+      "virtual": true,
+      "visibility": "visible",
+      "focused": true
+    }
+  ],
+  "limitation": "真实文件及WebView2；完成时间为DOM加双动画帧，不等同桌面像素。",
+  "hashes": {
+    "src/live-data.js": "967fc926c15f9b3cdf81bed90b63bb2b1cda62d29d1ea67f0922931a4541ef6e",
+    "src/mockup.js": "664942ad4ca9196e299621701b3f82a90ecdb83cd35275b0926e64e603c3ef62",
+    "src/mockup.css": "543f4633d6981f9da557673d1e3722f9620d9ba2f00d718ccd0feec8f5643137",
+    "src/large-text-view.js": "df945913922b82734cd774b9b300d40e8a783ae5175a162acd581e11d548d032"
+  },
+  "fileBytes": 10548893,
+  "port": 62485,
+  "pid": 18756,
+  "behavior": {
+    "text": "79999line 79999 中文 test abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh ",
+    "visible": true,
+    "copy": true
+  },
+  "errors": [],
+  "exitCode": 0,
+  "survivors": [],
+  "temporaryRemoved": true
+}

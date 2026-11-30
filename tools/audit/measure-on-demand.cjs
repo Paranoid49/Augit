@@ -87,8 +87,11 @@ async function main() {
         await page.waitForFunction(() => window.__augitGitReady === true && window.__augitHistoryReady === true, null, { timeout: 45000 });
         sample.gitReadyMs = performance.now() - started;
         sample.page = await page.evaluate(() => ({ marks: window.__augitMarks,
+          timing: performance.getEntriesByType('navigation').map(n => n.toJSON()),
+          startup: performance.getEntriesByType('mark').filter(m => m.name.startsWith('augit-')).map(m => ({ name: m.name, start: m.startTime })),
+          paint: performance.getEntriesByType('paint').map(p => ({ name: p.name, start: p.startTime })),
           terminalLoaded: typeof window.Terminal === 'function', nodes: document.querySelectorAll('*').length,
-          resources: performance.getEntriesByType('resource').map(r => ({ name: r.name.split('/').pop(), duration: r.duration, bytes: r.decodedBodySize })),
+          resources: performance.getEntriesByType('resource').map(r => ({ name: r.name.split('/').pop(), start: r.startTime, duration: r.duration, bytes: r.decodedBodySize })),
           errors: window.__augitErrors || [] }));
         assert.deepEqual(sample.page.errors, []);
         await delay(1500);

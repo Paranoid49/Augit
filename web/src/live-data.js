@@ -14649,6 +14649,7 @@ function bindIndependentSettingsEvents() {
 }
 
 async function boot() {
+  performance.mark('augit-boot-start');
   let statusPromiseRef = Promise.resolve(null);
   let historyPromiseRef = Promise.resolve(null);
   const query = new URLSearchParams(window.location.search);
@@ -14739,6 +14740,7 @@ async function boot() {
     }
   }
 
+  performance.mark('augit-workspace-ready');
   // 先加载构建器：openDocument 需要 __augitRender 才能把结果画出来。
   await new Promise((resolve) => {
     const mockup = document.createElement("script");
@@ -14751,6 +14753,7 @@ async function boot() {
     document.head.appendChild(mockup);
   });
 
+  performance.mark('augit-renderer-ready');
   if (requestedDocument && window.__augitLive) {
     await openDocument(requestedDocument);
   }
@@ -14795,8 +14798,10 @@ async function boot() {
   rebindAfterRender();
   bindIndependentSettingsEvents();
   window.__augitReady = true;
+  performance.mark('augit-interactive');
   // 让主界面先获得一次绘制机会；设置预热由宿主随后排队。
   requestAnimationFrame(() => setTimeout(() => {
+    performance.mark('augit-frame-opportunity');
     void invoke('window/content-ready').catch(() => {});
   }, 0));
   void checkForUpdates();

@@ -1,0 +1,2219 @@
+{
+  "exe": "D:\\github\\Augit\\artifacts\\on-demand-2026-11-30\\package\\portable\\Augit\\Augit.exe",
+  "cdp": false,
+  "trace": true,
+  "samples": [
+    {
+      "pair": 0,
+      "mode": "fresh",
+      "screen": [
+        {
+          "foreground": true,
+          "dark": 0.013112491373360938,
+          "ms": 369.14390000000003,
+          "differentFraction": 0.20353117092247527,
+          "white": 0.9786059351276742
+        },
+        {
+          "foreground": true,
+          "dark": 0.013112491373360938,
+          "ms": 561.6691000000001,
+          "differentFraction": 0.20353117092247527,
+          "white": 0.9786059351276742
+        },
+        {
+          "foreground": true,
+          "dark": 1,
+          "ms": 731.2403,
+          "differentFraction": 0.9513457556935818,
+          "white": 0
+        },
+        {
+          "foreground": true,
+          "dark": 0,
+          "ms": 881.399,
+          "differentFraction": 1,
+          "white": 0
+        },
+        {
+          "foreground": true,
+          "dark": 0,
+          "ms": 1004.9723,
+          "differentFraction": 1,
+          "white": 0
+        },
+        {
+          "foreground": true,
+          "dark": 0,
+          "ms": 1130.9848,
+          "differentFraction": 1,
+          "white": 0
+        },
+        {
+          "foreground": true,
+          "dark": 0,
+          "ms": 1261.0782000000002,
+          "differentFraction": 1,
+          "white": 0
+        },
+        {
+          "foreground": true,
+          "dark": 0,
+          "ms": 1379.192,
+          "differentFraction": 1,
+          "white": 0
+        },
+        {
+          "foreground": true,
+          "dark": 0,
+          "ms": 1502.6471000000001,
+          "differentFraction": 1,
+          "white": 0
+        },
+        {
+          "foreground": true,
+          "dark": 0,
+          "ms": 1629.3122,
+          "differentFraction": 1,
+          "white": 0
+        },
+        {
+          "foreground": true,
+          "dark": 0,
+          "ms": 1759.4357,
+          "differentFraction": 1,
+          "white": 0
+        },
+        {
+          "foreground": true,
+          "dark": 0,
+          "ms": 1880.7424,
+          "differentFraction": 1,
+          "white": 0
+        },
+        {
+          "foreground": true,
+          "dark": 0,
+          "ms": 2005.4775000000002,
+          "differentFraction": 1,
+          "white": 0
+        },
+        {
+          "foreground": true,
+          "dark": 0,
+          "ms": 2129.3953,
+          "differentFraction": 1,
+          "white": 0
+        },
+        {
+          "foreground": true,
+          "dark": 0,
+          "ms": 2260.4595,
+          "differentFraction": 1,
+          "white": 0
+        },
+        {
+          "foreground": true,
+          "dark": 0,
+          "ms": 2376.1773000000003,
+          "differentFraction": 1,
+          "white": 0
+        },
+        {
+          "foreground": true,
+          "dark": 0,
+          "ms": 2488.3789,
+          "differentFraction": 1,
+          "white": 0
+        },
+        {
+          "foreground": true,
+          "dark": 0,
+          "ms": 2617.9941000000003,
+          "differentFraction": 1,
+          "white": 0
+        },
+        {
+          "foreground": true,
+          "dark": 0,
+          "ms": 2738.5381,
+          "differentFraction": 1,
+          "white": 0
+        },
+        {
+          "foreground": true,
+          "dark": 0,
+          "ms": 2867.6959,
+          "differentFraction": 1,
+          "white": 0
+        },
+        {
+          "foreground": true,
+          "dark": 0,
+          "ms": 3016.5613000000003,
+          "differentFraction": 1,
+          "white": 0
+        },
+        {
+          "foreground": true,
+          "dark": 0,
+          "ms": 3170.0742,
+          "differentFraction": 1,
+          "white": 0
+        },
+        {
+          "foreground": true,
+          "dark": 0.0025304807913503567,
+          "ms": 3296.4441,
+          "differentFraction": 0.18696802392454567,
+          "white": 0.9939613526570048
+        },
+        {
+          "foreground": true,
+          "dark": 0.08103289625028755,
+          "ms": 3459.3368,
+          "differentFraction": 0,
+          "white": 0.8222337244076374
+        },
+        {
+          "foreground": true,
+          "dark": 0.08103289625028755,
+          "ms": 3601.7949000000003,
+          "differentFraction": 0,
+          "white": 0.8222337244076374
+        },
+        {
+          "foreground": true,
+          "dark": 0.08103289625028755,
+          "ms": 3736.9157,
+          "differentFraction": 0,
+          "white": 0.8222337244076374
+        },
+        {
+          "foreground": true,
+          "dark": 0.08103289625028755,
+          "ms": 3873.0040000000004,
+          "differentFraction": 0,
+          "white": 0.8222337244076374
+        },
+        {
+          "foreground": true,
+          "dark": 0.08103289625028755,
+          "ms": 4004.5441,
+          "differentFraction": 0,
+          "white": 0.8222337244076374
+        },
+        {
+          "foreground": true,
+          "dark": 0.08103289625028755,
+          "ms": 4143.1915,
+          "differentFraction": 0,
+          "white": 0.8222337244076374
+        },
+        {
+          "foreground": true,
+          "dark": 0.08103289625028755,
+          "ms": 4317.3641,
+          "differentFraction": 0,
+          "white": 0.8222337244076374
+        },
+        {
+          "foreground": true,
+          "dark": 0.08103289625028755,
+          "ms": 4508.029,
+          "differentFraction": 0,
+          "white": 0.8222337244076374
+        },
+        {
+          "foreground": true,
+          "dark": 0.08103289625028755,
+          "ms": 4701.8623,
+          "differentFraction": 0,
+          "white": 0.8222337244076374
+        },
+        {
+          "foreground": true,
+          "dark": 0.08103289625028755,
+          "ms": 4872.4015,
+          "differentFraction": 0,
+          "white": 0.8222337244076374
+        },
+        {
+          "foreground": true,
+          "dark": 0.08103289625028755,
+          "ms": 5050.6202,
+          "differentFraction": 0,
+          "white": 0.8222337244076374
+        },
+        {
+          "foreground": true,
+          "dark": 0.08103289625028755,
+          "ms": 5235.9224,
+          "differentFraction": 0,
+          "white": 0.8222337244076374
+        },
+        {
+          "foreground": true,
+          "dark": 0.08103289625028755,
+          "ms": 5414.1438,
+          "differentFraction": 0,
+          "white": 0.8222337244076374
+        },
+        {
+          "foreground": true,
+          "dark": 0.08103289625028755,
+          "ms": 5592.3134,
+          "differentFraction": 0,
+          "white": 0.8222337244076374
+        },
+        {
+          "foreground": true,
+          "dark": 0.08103289625028755,
+          "ms": 5800.6066,
+          "differentFraction": 0,
+          "white": 0.8222337244076374
+        },
+        {
+          "foreground": true,
+          "dark": 0.08103289625028755,
+          "ms": 5992.3028,
+          "differentFraction": 0,
+          "white": 0.8222337244076374
+        },
+        {
+          "foreground": true,
+          "dark": 0.08103289625028755,
+          "ms": 6172.0953,
+          "differentFraction": 0,
+          "white": 0.8222337244076374
+        },
+        {
+          "foreground": true,
+          "dark": 0.08103289625028755,
+          "ms": 6367.194600000001,
+          "differentFraction": 0,
+          "white": 0.8222337244076374
+        },
+        {
+          "foreground": true,
+          "dark": 0.08103289625028755,
+          "ms": 6537.3396,
+          "differentFraction": 0,
+          "white": 0.8222337244076374
+        }
+      ],
+      "stages": {
+        "processId": 25672,
+        "originTimestamp": 254808360344,
+        "frequency": 10000000,
+        "samples": [
+          {
+            "Stage": "main-entry",
+            "Timestamp": 254808366037
+          },
+          {
+            "Stage": "runtime-probe-options",
+            "Timestamp": 254808763829
+          },
+          {
+            "Stage": "settings-workspace",
+            "Timestamp": 254808833646
+          },
+          {
+            "Stage": "window-create-start",
+            "Timestamp": 254808866526
+          },
+          {
+            "Stage": "window-created",
+            "Timestamp": 254809054773
+          },
+          {
+            "Stage": "window-shown",
+            "Timestamp": 254809833384
+          },
+          {
+            "Stage": "webview-init-start",
+            "Timestamp": 254809898752
+          },
+          {
+            "Stage": "environment-start",
+            "Timestamp": 254809931905
+          },
+          {
+            "Stage": "environment-ready",
+            "Timestamp": 254810167273
+          },
+          {
+            "Stage": "controller-ready",
+            "Timestamp": 254812819270
+          },
+          {
+            "Stage": "script-ready",
+            "Timestamp": 254813348814
+          },
+          {
+            "Stage": "navigation-start",
+            "Timestamp": 254813420822
+          },
+          {
+            "Stage": "navigation-completed",
+            "Timestamp": 254834475945
+          },
+          {
+            "Stage": "content-ready",
+            "Timestamp": 254839591556
+          }
+        ],
+        "limitation": "Main之前的运行时加载不在单调时钟范围内；内容就绪不等于桌面像素首帧。"
+      },
+      "cleanup": {
+        "exitCode": 0,
+        "survivors": []
+      },
+      "pid": 25672,
+      "windowMs": 269.3253,
+      "bounds": [
+        80,
+        80,
+        2440,
+        1600
+      ],
+      "contentIntervalMs": [
+        3296.4441,
+        3459.3368
+      ]
+    },
+    {
+      "pair": 0,
+      "mode": "reused",
+      "screen": [
+        {
+          "foreground": true,
+          "dark": 0.013112491373360938,
+          "ms": 435.8552,
+          "differentFraction": 0.20353117092247527,
+          "white": 0.9786059351276742
+        },
+        {
+          "foreground": true,
+          "dark": 0.013112491373360938,
+          "ms": 601.955,
+          "differentFraction": 0.20353117092247527,
+          "white": 0.9786059351276742
+        },
+        {
+          "foreground": true,
+          "dark": 0.013112491373360938,
+          "ms": 745.3443000000001,
+          "differentFraction": 0.20353117092247527,
+          "white": 0.9786059351276742
+        },
+        {
+          "foreground": true,
+          "dark": 0,
+          "ms": 894.6366,
+          "differentFraction": 1,
+          "white": 0
+        },
+        {
+          "foreground": true,
+          "dark": 0,
+          "ms": 1023.1459000000001,
+          "differentFraction": 1,
+          "white": 0
+        },
+        {
+          "foreground": true,
+          "dark": 0,
+          "ms": 1145.518,
+          "differentFraction": 1,
+          "white": 0
+        },
+        {
+          "foreground": true,
+          "dark": 0,
+          "ms": 1289.4559000000002,
+          "differentFraction": 1,
+          "white": 0
+        },
+        {
+          "foreground": true,
+          "dark": 0,
+          "ms": 1445.6648,
+          "differentFraction": 1,
+          "white": 0
+        },
+        {
+          "foreground": true,
+          "dark": 0,
+          "ms": 1569.6659,
+          "differentFraction": 1,
+          "white": 0
+        },
+        {
+          "foreground": true,
+          "dark": 0,
+          "ms": 1707.3125,
+          "differentFraction": 1,
+          "white": 0
+        },
+        {
+          "foreground": true,
+          "dark": 0,
+          "ms": 1830.1039,
+          "differentFraction": 1,
+          "white": 0
+        },
+        {
+          "foreground": true,
+          "dark": 0,
+          "ms": 1955.5523,
+          "differentFraction": 1,
+          "white": 0
+        },
+        {
+          "foreground": true,
+          "dark": 0,
+          "ms": 2081.3111,
+          "differentFraction": 1,
+          "white": 0
+        },
+        {
+          "foreground": true,
+          "dark": 0,
+          "ms": 2219.2940000000003,
+          "differentFraction": 1,
+          "white": 0
+        },
+        {
+          "foreground": true,
+          "dark": 0,
+          "ms": 2346.6833,
+          "differentFraction": 1,
+          "white": 0
+        },
+        {
+          "foreground": true,
+          "dark": 0,
+          "ms": 2473.9628000000002,
+          "differentFraction": 1,
+          "white": 0
+        },
+        {
+          "foreground": true,
+          "dark": 0,
+          "ms": 2595.7126000000003,
+          "differentFraction": 1,
+          "white": 0
+        },
+        {
+          "foreground": true,
+          "dark": 0,
+          "ms": 2719.5629000000004,
+          "differentFraction": 1,
+          "white": 0
+        },
+        {
+          "foreground": true,
+          "dark": 0,
+          "ms": 2856.8051,
+          "differentFraction": 1,
+          "white": 0
+        },
+        {
+          "foreground": true,
+          "dark": 0.08103289625028755,
+          "ms": 3002.6951000000004,
+          "differentFraction": 0,
+          "white": 0.8222337244076374
+        },
+        {
+          "foreground": true,
+          "dark": 0.08103289625028755,
+          "ms": 3144.0971,
+          "differentFraction": 0,
+          "white": 0.8222337244076374
+        },
+        {
+          "foreground": true,
+          "dark": 0.08103289625028755,
+          "ms": 3283.9423,
+          "differentFraction": 0,
+          "white": 0.8222337244076374
+        },
+        {
+          "foreground": true,
+          "dark": 0.08103289625028755,
+          "ms": 3412.4283,
+          "differentFraction": 0,
+          "white": 0.8222337244076374
+        },
+        {
+          "foreground": true,
+          "dark": 0.08103289625028755,
+          "ms": 3545.4434,
+          "differentFraction": 0,
+          "white": 0.8222337244076374
+        },
+        {
+          "foreground": true,
+          "dark": 0.08103289625028755,
+          "ms": 3692.4099,
+          "differentFraction": 0,
+          "white": 0.8222337244076374
+        },
+        {
+          "foreground": true,
+          "dark": 0.08103289625028755,
+          "ms": 3826.3196000000003,
+          "differentFraction": 0,
+          "white": 0.8222337244076374
+        },
+        {
+          "foreground": true,
+          "dark": 0.08103289625028755,
+          "ms": 3956.4339,
+          "differentFraction": 0,
+          "white": 0.8222337244076374
+        },
+        {
+          "foreground": true,
+          "dark": 0.08103289625028755,
+          "ms": 4081.8681,
+          "differentFraction": 0,
+          "white": 0.8222337244076374
+        },
+        {
+          "foreground": true,
+          "dark": 0.08103289625028755,
+          "ms": 4289.3449,
+          "differentFraction": 0,
+          "white": 0.8222337244076374
+        },
+        {
+          "foreground": true,
+          "dark": 0.08103289625028755,
+          "ms": 4473.0473,
+          "differentFraction": 0,
+          "white": 0.8222337244076374
+        },
+        {
+          "foreground": true,
+          "dark": 0.08103289625028755,
+          "ms": 4648.917600000001,
+          "differentFraction": 0,
+          "white": 0.8222337244076374
+        },
+        {
+          "foreground": true,
+          "dark": 0.08103289625028755,
+          "ms": 4908.7267,
+          "differentFraction": 0,
+          "white": 0.8222337244076374
+        },
+        {
+          "foreground": true,
+          "dark": 0.08103289625028755,
+          "ms": 5097.1473000000005,
+          "differentFraction": 0,
+          "white": 0.8222337244076374
+        },
+        {
+          "foreground": true,
+          "dark": 0.08103289625028755,
+          "ms": 5307.1394,
+          "differentFraction": 0,
+          "white": 0.8222337244076374
+        },
+        {
+          "foreground": true,
+          "dark": 0.08103289625028755,
+          "ms": 5494.2685,
+          "differentFraction": 0,
+          "white": 0.8222337244076374
+        },
+        {
+          "foreground": true,
+          "dark": 0.08103289625028755,
+          "ms": 5663.1238,
+          "differentFraction": 0,
+          "white": 0.8222337244076374
+        },
+        {
+          "foreground": true,
+          "dark": 0.08103289625028755,
+          "ms": 5834.961,
+          "differentFraction": 0,
+          "white": 0.8222337244076374
+        },
+        {
+          "foreground": true,
+          "dark": 0.08103289625028755,
+          "ms": 6032.035400000001,
+          "differentFraction": 0,
+          "white": 0.8222337244076374
+        },
+        {
+          "foreground": true,
+          "dark": 0.08103289625028755,
+          "ms": 6241.764300000001,
+          "differentFraction": 0,
+          "white": 0.8222337244076374
+        },
+        {
+          "foreground": true,
+          "dark": 0.08103289625028755,
+          "ms": 6455.000300000001,
+          "differentFraction": 0,
+          "white": 0.8222337244076374
+        }
+      ],
+      "stages": {
+        "processId": 13416,
+        "originTimestamp": 254929625769,
+        "frequency": 10000000,
+        "samples": [
+          {
+            "Stage": "main-entry",
+            "Timestamp": 254929631175
+          },
+          {
+            "Stage": "runtime-probe-options",
+            "Timestamp": 254930079309
+          },
+          {
+            "Stage": "settings-workspace",
+            "Timestamp": 254930984473
+          },
+          {
+            "Stage": "window-create-start",
+            "Timestamp": 254931019832
+          },
+          {
+            "Stage": "window-created",
+            "Timestamp": 254931231136
+          },
+          {
+            "Stage": "window-shown",
+            "Timestamp": 254931687021
+          },
+          {
+            "Stage": "webview-init-start",
+            "Timestamp": 254931734131
+          },
+          {
+            "Stage": "environment-start",
+            "Timestamp": 254931755729
+          },
+          {
+            "Stage": "environment-ready",
+            "Timestamp": 254931948997
+          },
+          {
+            "Stage": "controller-ready",
+            "Timestamp": 254934538765
+          },
+          {
+            "Stage": "script-ready",
+            "Timestamp": 254935087701
+          },
+          {
+            "Stage": "navigation-start",
+            "Timestamp": 254935161680
+          },
+          {
+            "Stage": "navigation-completed",
+            "Timestamp": 254955843693
+          },
+          {
+            "Stage": "content-ready",
+            "Timestamp": 254956831072
+          }
+        ],
+        "limitation": "Main之前的运行时加载不在单调时钟范围内；内容就绪不等于桌面像素首帧。"
+      },
+      "cleanup": {
+        "exitCode": 0,
+        "survivors": []
+      },
+      "pid": 13416,
+      "windowMs": 371.0785,
+      "bounds": [
+        80,
+        80,
+        2440,
+        1600
+      ],
+      "contentIntervalMs": [
+        2856.8051,
+        3002.6951000000004
+      ]
+    },
+    {
+      "pair": 1,
+      "mode": "fresh",
+      "screen": [
+        {
+          "foreground": true,
+          "dark": 0.013112491373360938,
+          "ms": 398.5205,
+          "differentFraction": 0.20353117092247527,
+          "white": 0.9786059351276742
+        },
+        {
+          "foreground": true,
+          "dark": 0.013112491373360938,
+          "ms": 562.6817,
+          "differentFraction": 0.20353117092247527,
+          "white": 0.9786059351276742
+        },
+        {
+          "foreground": true,
+          "dark": 0.013112491373360938,
+          "ms": 719.4630000000001,
+          "differentFraction": 0.20353117092247527,
+          "white": 0.9786059351276742
+        },
+        {
+          "foreground": true,
+          "dark": 0,
+          "ms": 856.1967000000001,
+          "differentFraction": 1,
+          "white": 0
+        },
+        {
+          "foreground": true,
+          "dark": 0,
+          "ms": 988.1571,
+          "differentFraction": 1,
+          "white": 0
+        },
+        {
+          "foreground": true,
+          "dark": 0,
+          "ms": 1140.4129,
+          "differentFraction": 1,
+          "white": 0
+        },
+        {
+          "foreground": true,
+          "dark": 0,
+          "ms": 1264.5853,
+          "differentFraction": 1,
+          "white": 0
+        },
+        {
+          "foreground": true,
+          "dark": 0,
+          "ms": 1399.3005,
+          "differentFraction": 1,
+          "white": 0
+        },
+        {
+          "foreground": true,
+          "dark": 0,
+          "ms": 1541.7563,
+          "differentFraction": 1,
+          "white": 0
+        },
+        {
+          "foreground": true,
+          "dark": 0,
+          "ms": 1662.4160000000002,
+          "differentFraction": 1,
+          "white": 0
+        },
+        {
+          "foreground": true,
+          "dark": 0,
+          "ms": 1790.4677000000001,
+          "differentFraction": 1,
+          "white": 0
+        },
+        {
+          "foreground": true,
+          "dark": 0,
+          "ms": 1919.5013000000001,
+          "differentFraction": 1,
+          "white": 0
+        },
+        {
+          "foreground": true,
+          "dark": 0,
+          "ms": 2036.7074,
+          "differentFraction": 1,
+          "white": 0
+        },
+        {
+          "foreground": true,
+          "dark": 0,
+          "ms": 2164.1064,
+          "differentFraction": 1,
+          "white": 0
+        },
+        {
+          "foreground": true,
+          "dark": 0,
+          "ms": 2286.2712,
+          "differentFraction": 1,
+          "white": 0
+        },
+        {
+          "foreground": true,
+          "dark": 0,
+          "ms": 2420.1685,
+          "differentFraction": 1,
+          "white": 0
+        },
+        {
+          "foreground": true,
+          "dark": 0,
+          "ms": 2543.6424,
+          "differentFraction": 1,
+          "white": 0
+        },
+        {
+          "foreground": true,
+          "dark": 0,
+          "ms": 2662.3728,
+          "differentFraction": 1,
+          "white": 0
+        },
+        {
+          "foreground": true,
+          "dark": 0,
+          "ms": 2779.7083000000002,
+          "differentFraction": 1,
+          "white": 0
+        },
+        {
+          "foreground": true,
+          "dark": 0,
+          "ms": 2908.8101,
+          "differentFraction": 1,
+          "white": 0
+        },
+        {
+          "foreground": true,
+          "dark": 0,
+          "ms": 3039.3063,
+          "differentFraction": 1,
+          "white": 0
+        },
+        {
+          "foreground": true,
+          "dark": 0,
+          "ms": 3180.906,
+          "differentFraction": 1,
+          "white": 0
+        },
+        {
+          "foreground": true,
+          "dark": 0.08103289625028755,
+          "ms": 3331.2034000000003,
+          "differentFraction": 0,
+          "white": 0.8222337244076374
+        },
+        {
+          "foreground": true,
+          "dark": 0.08103289625028755,
+          "ms": 3484.7491,
+          "differentFraction": 0,
+          "white": 0.8222337244076374
+        },
+        {
+          "foreground": true,
+          "dark": 0.08103289625028755,
+          "ms": 3631.7008,
+          "differentFraction": 0,
+          "white": 0.8222337244076374
+        },
+        {
+          "foreground": true,
+          "dark": 0.08103289625028755,
+          "ms": 3774.7557,
+          "differentFraction": 0,
+          "white": 0.8222337244076374
+        },
+        {
+          "foreground": true,
+          "dark": 0.08103289625028755,
+          "ms": 3922.6673,
+          "differentFraction": 0,
+          "white": 0.8222337244076374
+        },
+        {
+          "foreground": true,
+          "dark": 0.08103289625028755,
+          "ms": 4062.1948,
+          "differentFraction": 0,
+          "white": 0.8222337244076374
+        },
+        {
+          "foreground": true,
+          "dark": 0.08103289625028755,
+          "ms": 4318.0072,
+          "differentFraction": 0,
+          "white": 0.8222337244076374
+        },
+        {
+          "foreground": true,
+          "dark": 0.08103289625028755,
+          "ms": 4528.2762,
+          "differentFraction": 0,
+          "white": 0.8222337244076374
+        },
+        {
+          "foreground": true,
+          "dark": 0.08103289625028755,
+          "ms": 4733.4821,
+          "differentFraction": 0,
+          "white": 0.8222337244076374
+        },
+        {
+          "foreground": true,
+          "dark": 0.08103289625028755,
+          "ms": 4932.5366,
+          "differentFraction": 0,
+          "white": 0.8222337244076374
+        },
+        {
+          "foreground": true,
+          "dark": 0.08103289625028755,
+          "ms": 5113.947,
+          "differentFraction": 0,
+          "white": 0.8222337244076374
+        },
+        {
+          "foreground": true,
+          "dark": 0.08103289625028755,
+          "ms": 5299.1555,
+          "differentFraction": 0,
+          "white": 0.8222337244076374
+        },
+        {
+          "foreground": true,
+          "dark": 0.08103289625028755,
+          "ms": 5494.4186,
+          "differentFraction": 0,
+          "white": 0.8222337244076374
+        },
+        {
+          "foreground": true,
+          "dark": 0.08103289625028755,
+          "ms": 5688.8998,
+          "differentFraction": 0,
+          "white": 0.8222337244076374
+        },
+        {
+          "foreground": true,
+          "dark": 0.08103289625028755,
+          "ms": 5856.6083,
+          "differentFraction": 0,
+          "white": 0.8222337244076374
+        },
+        {
+          "foreground": true,
+          "dark": 0.08103289625028755,
+          "ms": 6036.403,
+          "differentFraction": 0,
+          "white": 0.8222337244076374
+        },
+        {
+          "foreground": true,
+          "dark": 0.08103289625028755,
+          "ms": 6251.8487000000005,
+          "differentFraction": 0,
+          "white": 0.8222337244076374
+        },
+        {
+          "foreground": true,
+          "dark": 0.08103289625028755,
+          "ms": 6428.061000000001,
+          "differentFraction": 0,
+          "white": 0.8222337244076374
+        }
+      ],
+      "stages": {
+        "processId": 19208,
+        "originTimestamp": 255039735675,
+        "frequency": 10000000,
+        "samples": [
+          {
+            "Stage": "main-entry",
+            "Timestamp": 255039741337
+          },
+          {
+            "Stage": "runtime-probe-options",
+            "Timestamp": 255040146716
+          },
+          {
+            "Stage": "settings-workspace",
+            "Timestamp": 255040916268
+          },
+          {
+            "Stage": "window-create-start",
+            "Timestamp": 255040954384
+          },
+          {
+            "Stage": "window-created",
+            "Timestamp": 255041163563
+          },
+          {
+            "Stage": "window-shown",
+            "Timestamp": 255041604910
+          },
+          {
+            "Stage": "webview-init-start",
+            "Timestamp": 255041650507
+          },
+          {
+            "Stage": "environment-start",
+            "Timestamp": 255041666743
+          },
+          {
+            "Stage": "environment-ready",
+            "Timestamp": 255041834047
+          },
+          {
+            "Stage": "controller-ready",
+            "Timestamp": 255044591589
+          },
+          {
+            "Stage": "script-ready",
+            "Timestamp": 255045121432
+          },
+          {
+            "Stage": "navigation-start",
+            "Timestamp": 255045192078
+          },
+          {
+            "Stage": "navigation-completed",
+            "Timestamp": 255065985341
+          },
+          {
+            "Stage": "content-ready",
+            "Timestamp": 255070721130
+          }
+        ],
+        "limitation": "Main之前的运行时加载不在单调时钟范围内；内容就绪不等于桌面像素首帧。"
+      },
+      "cleanup": {
+        "exitCode": 0,
+        "survivors": []
+      },
+      "pid": 19208,
+      "windowMs": 337.92220000000003,
+      "bounds": [
+        80,
+        80,
+        2440,
+        1600
+      ],
+      "contentIntervalMs": [
+        3180.906,
+        3331.2034000000003
+      ]
+    },
+    {
+      "pair": 1,
+      "mode": "reused",
+      "screen": [
+        {
+          "foreground": true,
+          "dark": 0.013112491373360938,
+          "ms": 368.8149,
+          "differentFraction": 0.20353117092247527,
+          "white": 0.9786059351276742
+        },
+        {
+          "foreground": true,
+          "dark": 0.013112491373360938,
+          "ms": 545.8356,
+          "differentFraction": 0.20353117092247527,
+          "white": 0.9786059351276742
+        },
+        {
+          "foreground": true,
+          "dark": 1,
+          "ms": 716.9411,
+          "differentFraction": 0.9513457556935818,
+          "white": 0
+        },
+        {
+          "foreground": true,
+          "dark": 0,
+          "ms": 856.8374,
+          "differentFraction": 1,
+          "white": 0
+        },
+        {
+          "foreground": true,
+          "dark": 0,
+          "ms": 977.3371000000001,
+          "differentFraction": 1,
+          "white": 0
+        },
+        {
+          "foreground": true,
+          "dark": 0,
+          "ms": 1114.0623,
+          "differentFraction": 1,
+          "white": 0
+        },
+        {
+          "foreground": true,
+          "dark": 0,
+          "ms": 1251.7986,
+          "differentFraction": 1,
+          "white": 0
+        },
+        {
+          "foreground": true,
+          "dark": 0,
+          "ms": 1406.7569,
+          "differentFraction": 1,
+          "white": 0
+        },
+        {
+          "foreground": true,
+          "dark": 0,
+          "ms": 1546.7738000000002,
+          "differentFraction": 1,
+          "white": 0
+        },
+        {
+          "foreground": true,
+          "dark": 0,
+          "ms": 1662.6557,
+          "differentFraction": 1,
+          "white": 0
+        },
+        {
+          "foreground": true,
+          "dark": 0,
+          "ms": 1772.9054,
+          "differentFraction": 1,
+          "white": 0
+        },
+        {
+          "foreground": true,
+          "dark": 0,
+          "ms": 1895.0148000000002,
+          "differentFraction": 1,
+          "white": 0
+        },
+        {
+          "foreground": true,
+          "dark": 0,
+          "ms": 2027.7757000000001,
+          "differentFraction": 1,
+          "white": 0
+        },
+        {
+          "foreground": true,
+          "dark": 0,
+          "ms": 2145.7923,
+          "differentFraction": 1,
+          "white": 0
+        },
+        {
+          "foreground": true,
+          "dark": 0,
+          "ms": 2263.5254,
+          "differentFraction": 1,
+          "white": 0
+        },
+        {
+          "foreground": true,
+          "dark": 0,
+          "ms": 2378.1094000000003,
+          "differentFraction": 1,
+          "white": 0
+        },
+        {
+          "foreground": true,
+          "dark": 0,
+          "ms": 2495.5586000000003,
+          "differentFraction": 1,
+          "white": 0
+        },
+        {
+          "foreground": true,
+          "dark": 0,
+          "ms": 2620.0588000000002,
+          "differentFraction": 1,
+          "white": 0
+        },
+        {
+          "foreground": true,
+          "dark": 0,
+          "ms": 2737.2650000000003,
+          "differentFraction": 1,
+          "white": 0
+        },
+        {
+          "foreground": true,
+          "dark": 0,
+          "ms": 2876.4061,
+          "differentFraction": 1,
+          "white": 0
+        },
+        {
+          "foreground": true,
+          "dark": 0.08103289625028755,
+          "ms": 3045.8823,
+          "differentFraction": 0,
+          "white": 0.8222337244076374
+        },
+        {
+          "foreground": true,
+          "dark": 0.08103289625028755,
+          "ms": 3224.0645,
+          "differentFraction": 0,
+          "white": 0.8222337244076374
+        },
+        {
+          "foreground": true,
+          "dark": 0.08103289625028755,
+          "ms": 3373.0142,
+          "differentFraction": 0,
+          "white": 0.8222337244076374
+        },
+        {
+          "foreground": true,
+          "dark": 0.08103289625028755,
+          "ms": 3522.1545,
+          "differentFraction": 0,
+          "white": 0.8222337244076374
+        },
+        {
+          "foreground": true,
+          "dark": 0.08103289625028755,
+          "ms": 3664.7013,
+          "differentFraction": 0,
+          "white": 0.8222337244076374
+        },
+        {
+          "foreground": true,
+          "dark": 0.08103289625028755,
+          "ms": 3789.3826000000004,
+          "differentFraction": 0,
+          "white": 0.8222337244076374
+        },
+        {
+          "foreground": true,
+          "dark": 0.08103289625028755,
+          "ms": 3946.6716,
+          "differentFraction": 0,
+          "white": 0.8222337244076374
+        },
+        {
+          "foreground": true,
+          "dark": 0.08103289625028755,
+          "ms": 4178.7434,
+          "differentFraction": 0,
+          "white": 0.8222337244076374
+        },
+        {
+          "foreground": true,
+          "dark": 0.08103289625028755,
+          "ms": 4370.2082,
+          "differentFraction": 0,
+          "white": 0.8222337244076374
+        },
+        {
+          "foreground": true,
+          "dark": 0.08103289625028755,
+          "ms": 4549.9101,
+          "differentFraction": 0,
+          "white": 0.8222337244076374
+        },
+        {
+          "foreground": true,
+          "dark": 0.08103289625028755,
+          "ms": 4793.8567,
+          "differentFraction": 0,
+          "white": 0.8222337244076374
+        },
+        {
+          "foreground": true,
+          "dark": 0.08103289625028755,
+          "ms": 4986.5815,
+          "differentFraction": 0,
+          "white": 0.8222337244076374
+        },
+        {
+          "foreground": true,
+          "dark": 0.08103289625028755,
+          "ms": 5186.8086,
+          "differentFraction": 0,
+          "white": 0.8222337244076374
+        },
+        {
+          "foreground": true,
+          "dark": 0.08103289625028755,
+          "ms": 5424.0332,
+          "differentFraction": 0,
+          "white": 0.8222337244076374
+        },
+        {
+          "foreground": true,
+          "dark": 0.08103289625028755,
+          "ms": 5599.496700000001,
+          "differentFraction": 0,
+          "white": 0.8222337244076374
+        },
+        {
+          "foreground": true,
+          "dark": 0.08103289625028755,
+          "ms": 5786.0405,
+          "differentFraction": 0,
+          "white": 0.8222337244076374
+        },
+        {
+          "foreground": true,
+          "dark": 0.08103289625028755,
+          "ms": 5964.4901,
+          "differentFraction": 0,
+          "white": 0.8222337244076374
+        },
+        {
+          "foreground": true,
+          "dark": 0.08103289625028755,
+          "ms": 6170.1251,
+          "differentFraction": 0,
+          "white": 0.8222337244076374
+        },
+        {
+          "foreground": true,
+          "dark": 0.08103289625028755,
+          "ms": 6352.6349,
+          "differentFraction": 0,
+          "white": 0.8222337244076374
+        },
+        {
+          "foreground": true,
+          "dark": 0.08103289625028755,
+          "ms": 6529.948,
+          "differentFraction": 0,
+          "white": 0.8222337244076374
+        }
+      ],
+      "stages": {
+        "processId": 19656,
+        "originTimestamp": 255150935600,
+        "frequency": 10000000,
+        "samples": [
+          {
+            "Stage": "main-entry",
+            "Timestamp": 255150942705
+          },
+          {
+            "Stage": "runtime-probe-options",
+            "Timestamp": 255151382281
+          },
+          {
+            "Stage": "settings-workspace",
+            "Timestamp": 255152186417
+          },
+          {
+            "Stage": "window-create-start",
+            "Timestamp": 255152224774
+          },
+          {
+            "Stage": "window-created",
+            "Timestamp": 255152430413
+          },
+          {
+            "Stage": "window-shown",
+            "Timestamp": 255152886580
+          },
+          {
+            "Stage": "webview-init-start",
+            "Timestamp": 255152942808
+          },
+          {
+            "Stage": "environment-start",
+            "Timestamp": 255152970616
+          },
+          {
+            "Stage": "environment-ready",
+            "Timestamp": 255153157376
+          },
+          {
+            "Stage": "controller-ready",
+            "Timestamp": 255155694788
+          },
+          {
+            "Stage": "script-ready",
+            "Timestamp": 255156204188
+          },
+          {
+            "Stage": "navigation-start",
+            "Timestamp": 255156276780
+          },
+          {
+            "Stage": "navigation-completed",
+            "Timestamp": 255176954277
+          },
+          {
+            "Stage": "content-ready",
+            "Timestamp": 255177944662
+          }
+        ],
+        "limitation": "Main之前的运行时加载不在单调时钟范围内；内容就绪不等于桌面像素首帧。"
+      },
+      "cleanup": {
+        "exitCode": 0,
+        "survivors": []
+      },
+      "pid": 19656,
+      "windowMs": 312.8714,
+      "bounds": [
+        80,
+        80,
+        2440,
+        1600
+      ],
+      "contentIntervalMs": [
+        2876.4061,
+        3045.8823
+      ]
+    },
+    {
+      "pair": 2,
+      "mode": "fresh",
+      "screen": [
+        {
+          "foreground": true,
+          "dark": 0.013112491373360938,
+          "ms": 411.37620000000004,
+          "differentFraction": 0.20353117092247527,
+          "white": 0.9786059351276742
+        },
+        {
+          "foreground": true,
+          "dark": 0.013112491373360938,
+          "ms": 567.5913,
+          "differentFraction": 0.20353117092247527,
+          "white": 0.9786059351276742
+        },
+        {
+          "foreground": true,
+          "dark": 0.013112491373360938,
+          "ms": 733.4200000000001,
+          "differentFraction": 0.20353117092247527,
+          "white": 0.9786059351276742
+        },
+        {
+          "foreground": true,
+          "dark": 0,
+          "ms": 893.5498,
+          "differentFraction": 1,
+          "white": 0
+        },
+        {
+          "foreground": true,
+          "dark": 0,
+          "ms": 1036.7111,
+          "differentFraction": 1,
+          "white": 0
+        },
+        {
+          "foreground": true,
+          "dark": 0,
+          "ms": 1174.3284,
+          "differentFraction": 1,
+          "white": 0
+        },
+        {
+          "foreground": true,
+          "dark": 0,
+          "ms": 1307.1159,
+          "differentFraction": 1,
+          "white": 0
+        },
+        {
+          "foreground": true,
+          "dark": 0,
+          "ms": 1449.4051000000002,
+          "differentFraction": 1,
+          "white": 0
+        },
+        {
+          "foreground": true,
+          "dark": 0,
+          "ms": 1587.6573,
+          "differentFraction": 1,
+          "white": 0
+        },
+        {
+          "foreground": true,
+          "dark": 0,
+          "ms": 1716.5522,
+          "differentFraction": 1,
+          "white": 0
+        },
+        {
+          "foreground": true,
+          "dark": 0,
+          "ms": 1857.8022,
+          "differentFraction": 1,
+          "white": 0
+        },
+        {
+          "foreground": true,
+          "dark": 0,
+          "ms": 1976.7709,
+          "differentFraction": 1,
+          "white": 0
+        },
+        {
+          "foreground": true,
+          "dark": 0,
+          "ms": 2083.8025000000002,
+          "differentFraction": 1,
+          "white": 0
+        },
+        {
+          "foreground": true,
+          "dark": 0,
+          "ms": 2191.5766000000003,
+          "differentFraction": 1,
+          "white": 0
+        },
+        {
+          "foreground": true,
+          "dark": 0,
+          "ms": 2309.4963000000002,
+          "differentFraction": 1,
+          "white": 0
+        },
+        {
+          "foreground": true,
+          "dark": 0,
+          "ms": 2432.4379,
+          "differentFraction": 1,
+          "white": 0
+        },
+        {
+          "foreground": true,
+          "dark": 0,
+          "ms": 2563.2006,
+          "differentFraction": 1,
+          "white": 0
+        },
+        {
+          "foreground": true,
+          "dark": 0,
+          "ms": 2694.2208,
+          "differentFraction": 1,
+          "white": 0
+        },
+        {
+          "foreground": true,
+          "dark": 0,
+          "ms": 2835.6651,
+          "differentFraction": 1,
+          "white": 0
+        },
+        {
+          "foreground": true,
+          "dark": 0,
+          "ms": 2984.1559,
+          "differentFraction": 1,
+          "white": 0
+        },
+        {
+          "foreground": true,
+          "dark": 0,
+          "ms": 3139.2686000000003,
+          "differentFraction": 1,
+          "white": 0
+        },
+        {
+          "foreground": true,
+          "dark": 0,
+          "ms": 3271.04,
+          "differentFraction": 1,
+          "white": 0
+        },
+        {
+          "foreground": true,
+          "dark": 0.08103289625028755,
+          "ms": 3405.6098,
+          "differentFraction": 0,
+          "white": 0.8222337244076374
+        },
+        {
+          "foreground": true,
+          "dark": 0.08103289625028755,
+          "ms": 3544.1365,
+          "differentFraction": 0,
+          "white": 0.8222337244076374
+        },
+        {
+          "foreground": true,
+          "dark": 0.08103289625028755,
+          "ms": 3684.9363000000003,
+          "differentFraction": 0,
+          "white": 0.8222337244076374
+        },
+        {
+          "foreground": true,
+          "dark": 0.08103289625028755,
+          "ms": 3862.1851,
+          "differentFraction": 0,
+          "white": 0.8222337244076374
+        },
+        {
+          "foreground": true,
+          "dark": 0.08103289625028755,
+          "ms": 4039.0101000000004,
+          "differentFraction": 0,
+          "white": 0.8222337244076374
+        },
+        {
+          "foreground": true,
+          "dark": 0.08103289625028755,
+          "ms": 4201.621,
+          "differentFraction": 0,
+          "white": 0.8222337244076374
+        },
+        {
+          "foreground": true,
+          "dark": 0.08103289625028755,
+          "ms": 4374.8286,
+          "differentFraction": 0,
+          "white": 0.8222337244076374
+        },
+        {
+          "foreground": true,
+          "dark": 0.08103289625028755,
+          "ms": 4560.4923,
+          "differentFraction": 0,
+          "white": 0.8222337244076374
+        },
+        {
+          "foreground": true,
+          "dark": 0.08103289625028755,
+          "ms": 4761.3682,
+          "differentFraction": 0,
+          "white": 0.8222337244076374
+        },
+        {
+          "foreground": true,
+          "dark": 0.08103289625028755,
+          "ms": 4956.305,
+          "differentFraction": 0,
+          "white": 0.8222337244076374
+        },
+        {
+          "foreground": true,
+          "dark": 0.08103289625028755,
+          "ms": 5133.3986,
+          "differentFraction": 0,
+          "white": 0.8222337244076374
+        },
+        {
+          "foreground": true,
+          "dark": 0.08103289625028755,
+          "ms": 5309.1565,
+          "differentFraction": 0,
+          "white": 0.8222337244076374
+        },
+        {
+          "foreground": true,
+          "dark": 0.08103289625028755,
+          "ms": 5537.6547,
+          "differentFraction": 0,
+          "white": 0.8222337244076374
+        },
+        {
+          "foreground": true,
+          "dark": 0.08103289625028755,
+          "ms": 5726.5595,
+          "differentFraction": 0,
+          "white": 0.8222337244076374
+        },
+        {
+          "foreground": true,
+          "dark": 0.08103289625028755,
+          "ms": 5907.837,
+          "differentFraction": 0,
+          "white": 0.8222337244076374
+        },
+        {
+          "foreground": true,
+          "dark": 0.08103289625028755,
+          "ms": 6074.5604,
+          "differentFraction": 0,
+          "white": 0.8222337244076374
+        },
+        {
+          "foreground": true,
+          "dark": 0.08103289625028755,
+          "ms": 6251.468400000001,
+          "differentFraction": 0,
+          "white": 0.8222337244076374
+        },
+        {
+          "foreground": true,
+          "dark": 0.08103289625028755,
+          "ms": 6435.7187,
+          "differentFraction": 0,
+          "white": 0.8222337244076374
+        }
+      ],
+      "stages": {
+        "processId": 24788,
+        "originTimestamp": 255263271773,
+        "frequency": 10000000,
+        "samples": [
+          {
+            "Stage": "main-entry",
+            "Timestamp": 255263277359
+          },
+          {
+            "Stage": "runtime-probe-options",
+            "Timestamp": 255263697300
+          },
+          {
+            "Stage": "settings-workspace",
+            "Timestamp": 255264604432
+          },
+          {
+            "Stage": "window-create-start",
+            "Timestamp": 255264639447
+          },
+          {
+            "Stage": "window-created",
+            "Timestamp": 255264874546
+          },
+          {
+            "Stage": "window-shown",
+            "Timestamp": 255265316431
+          },
+          {
+            "Stage": "webview-init-start",
+            "Timestamp": 255265372938
+          },
+          {
+            "Stage": "environment-start",
+            "Timestamp": 255265398017
+          },
+          {
+            "Stage": "environment-ready",
+            "Timestamp": 255265542888
+          },
+          {
+            "Stage": "controller-ready",
+            "Timestamp": 255268168702
+          },
+          {
+            "Stage": "script-ready",
+            "Timestamp": 255268711380
+          },
+          {
+            "Stage": "navigation-start",
+            "Timestamp": 255268776492
+          },
+          {
+            "Stage": "navigation-completed",
+            "Timestamp": 255289450907
+          },
+          {
+            "Stage": "content-ready",
+            "Timestamp": 255294151669
+          }
+        ],
+        "limitation": "Main之前的运行时加载不在单调时钟范围内；内容就绪不等于桌面像素首帧。"
+      },
+      "cleanup": {
+        "exitCode": 0,
+        "survivors": []
+      },
+      "pid": 24788,
+      "windowMs": 356.2819,
+      "bounds": [
+        80,
+        80,
+        2440,
+        1600
+      ],
+      "contentIntervalMs": [
+        3271.04,
+        3405.6098
+      ]
+    },
+    {
+      "pair": 2,
+      "mode": "reused",
+      "screen": [
+        {
+          "foreground": true,
+          "dark": 0.013112491373360938,
+          "ms": 385.2364,
+          "differentFraction": 0.20353117092247527,
+          "white": 0.9786059351276742
+        },
+        {
+          "foreground": true,
+          "dark": 0.013112491373360938,
+          "ms": 536.998,
+          "differentFraction": 0.20353117092247527,
+          "white": 0.9786059351276742
+        },
+        {
+          "foreground": true,
+          "dark": 0.013112491373360938,
+          "ms": 700.044,
+          "differentFraction": 0.20353117092247527,
+          "white": 0.9786059351276742
+        },
+        {
+          "foreground": true,
+          "dark": 0,
+          "ms": 851.7611,
+          "differentFraction": 1,
+          "white": 0
+        },
+        {
+          "foreground": true,
+          "dark": 0,
+          "ms": 975.5749000000001,
+          "differentFraction": 1,
+          "white": 0
+        },
+        {
+          "foreground": true,
+          "dark": 0,
+          "ms": 1109.8904,
+          "differentFraction": 1,
+          "white": 0
+        },
+        {
+          "foreground": true,
+          "dark": 0,
+          "ms": 1236.0421000000001,
+          "differentFraction": 1,
+          "white": 0
+        },
+        {
+          "foreground": true,
+          "dark": 0,
+          "ms": 1372.5288,
+          "differentFraction": 1,
+          "white": 0
+        },
+        {
+          "foreground": true,
+          "dark": 0,
+          "ms": 1500.5444,
+          "differentFraction": 1,
+          "white": 0
+        },
+        {
+          "foreground": true,
+          "dark": 0,
+          "ms": 1616.9591,
+          "differentFraction": 1,
+          "white": 0
+        },
+        {
+          "foreground": true,
+          "dark": 0,
+          "ms": 1754.3498000000002,
+          "differentFraction": 1,
+          "white": 0
+        },
+        {
+          "foreground": true,
+          "dark": 0,
+          "ms": 1877.0504,
+          "differentFraction": 1,
+          "white": 0
+        },
+        {
+          "foreground": true,
+          "dark": 0,
+          "ms": 2005.1288000000002,
+          "differentFraction": 1,
+          "white": 0
+        },
+        {
+          "foreground": true,
+          "dark": 0,
+          "ms": 2131.5858000000003,
+          "differentFraction": 1,
+          "white": 0
+        },
+        {
+          "foreground": true,
+          "dark": 0,
+          "ms": 2255.9148,
+          "differentFraction": 1,
+          "white": 0
+        },
+        {
+          "foreground": true,
+          "dark": 0,
+          "ms": 2377.5174,
+          "differentFraction": 1,
+          "white": 0
+        },
+        {
+          "foreground": true,
+          "dark": 0,
+          "ms": 2501.7775,
+          "differentFraction": 1,
+          "white": 0
+        },
+        {
+          "foreground": true,
+          "dark": 0,
+          "ms": 2628.7441000000003,
+          "differentFraction": 1,
+          "white": 0
+        },
+        {
+          "foreground": true,
+          "dark": 0,
+          "ms": 2778.3729000000003,
+          "differentFraction": 1,
+          "white": 0
+        },
+        {
+          "foreground": true,
+          "dark": 0.0025304807913503567,
+          "ms": 2912.4857,
+          "differentFraction": 0.18696802392454567,
+          "white": 0.9939613526570048
+        },
+        {
+          "foreground": true,
+          "dark": 0.08103289625028755,
+          "ms": 3064.6636000000003,
+          "differentFraction": 0,
+          "white": 0.8222337244076374
+        },
+        {
+          "foreground": true,
+          "dark": 0.08103289625028755,
+          "ms": 3209.3364,
+          "differentFraction": 0,
+          "white": 0.8222337244076374
+        },
+        {
+          "foreground": true,
+          "dark": 0.08103289625028755,
+          "ms": 3349.0816,
+          "differentFraction": 0,
+          "white": 0.8222337244076374
+        },
+        {
+          "foreground": true,
+          "dark": 0.08103289625028755,
+          "ms": 3485.7262,
+          "differentFraction": 0,
+          "white": 0.8222337244076374
+        },
+        {
+          "foreground": true,
+          "dark": 0.08103289625028755,
+          "ms": 3617.8349000000003,
+          "differentFraction": 0,
+          "white": 0.8222337244076374
+        },
+        {
+          "foreground": true,
+          "dark": 0.08103289625028755,
+          "ms": 3817.9443,
+          "differentFraction": 0,
+          "white": 0.8222337244076374
+        },
+        {
+          "foreground": true,
+          "dark": 0.08103289625028755,
+          "ms": 3982.6821,
+          "differentFraction": 0,
+          "white": 0.8222337244076374
+        },
+        {
+          "foreground": true,
+          "dark": 0.08103289625028755,
+          "ms": 4149.2365,
+          "differentFraction": 0,
+          "white": 0.8222337244076374
+        },
+        {
+          "foreground": true,
+          "dark": 0.08103289625028755,
+          "ms": 4323.3487000000005,
+          "differentFraction": 0,
+          "white": 0.8222337244076374
+        },
+        {
+          "foreground": true,
+          "dark": 0.08103289625028755,
+          "ms": 4491.0757,
+          "differentFraction": 0,
+          "white": 0.8222337244076374
+        },
+        {
+          "foreground": true,
+          "dark": 0.08103289625028755,
+          "ms": 4693.4538,
+          "differentFraction": 0,
+          "white": 0.8222337244076374
+        },
+        {
+          "foreground": true,
+          "dark": 0.08103289625028755,
+          "ms": 4955.5791,
+          "differentFraction": 0,
+          "white": 0.8222337244076374
+        },
+        {
+          "foreground": true,
+          "dark": 0.08103289625028755,
+          "ms": 5140.5937,
+          "differentFraction": 0,
+          "white": 0.8222337244076374
+        },
+        {
+          "foreground": true,
+          "dark": 0.08103289625028755,
+          "ms": 5314.9839,
+          "differentFraction": 0,
+          "white": 0.8222337244076374
+        },
+        {
+          "foreground": true,
+          "dark": 0.08103289625028755,
+          "ms": 5516.2653,
+          "differentFraction": 0,
+          "white": 0.8222337244076374
+        },
+        {
+          "foreground": true,
+          "dark": 0.08103289625028755,
+          "ms": 5696.402300000001,
+          "differentFraction": 0,
+          "white": 0.8222337244076374
+        },
+        {
+          "foreground": true,
+          "dark": 0.08103289625028755,
+          "ms": 5924.6713,
+          "differentFraction": 0,
+          "white": 0.8222337244076374
+        },
+        {
+          "foreground": true,
+          "dark": 0.08103289625028755,
+          "ms": 6150.3667000000005,
+          "differentFraction": 0,
+          "white": 0.8222337244076374
+        },
+        {
+          "foreground": true,
+          "dark": 0.08103289625028755,
+          "ms": 6306.0609,
+          "differentFraction": 0,
+          "white": 0.8222337244076374
+        },
+        {
+          "foreground": true,
+          "dark": 0.08103289625028755,
+          "ms": 6484.2178,
+          "differentFraction": 0,
+          "white": 0.8222337244076374
+        }
+      ],
+      "stages": {
+        "processId": 11972,
+        "originTimestamp": 255374084263,
+        "frequency": 10000000,
+        "samples": [
+          {
+            "Stage": "main-entry",
+            "Timestamp": 255374092353
+          },
+          {
+            "Stage": "runtime-probe-options",
+            "Timestamp": 255374485934
+          },
+          {
+            "Stage": "settings-workspace",
+            "Timestamp": 255375229667
+          },
+          {
+            "Stage": "window-create-start",
+            "Timestamp": 255375257845
+          },
+          {
+            "Stage": "window-created",
+            "Timestamp": 255375459161
+          },
+          {
+            "Stage": "window-shown",
+            "Timestamp": 255375955131
+          },
+          {
+            "Stage": "webview-init-start",
+            "Timestamp": 255375990098
+          },
+          {
+            "Stage": "environment-start",
+            "Timestamp": 255376006216
+          },
+          {
+            "Stage": "environment-ready",
+            "Timestamp": 255376143990
+          },
+          {
+            "Stage": "controller-ready",
+            "Timestamp": 255378817094
+          },
+          {
+            "Stage": "script-ready",
+            "Timestamp": 255379309740
+          },
+          {
+            "Stage": "navigation-start",
+            "Timestamp": 255379384550
+          },
+          {
+            "Stage": "navigation-completed",
+            "Timestamp": 255400116920
+          },
+          {
+            "Stage": "content-ready",
+            "Timestamp": 255401141445
+          }
+        ],
+        "limitation": "Main之前的运行时加载不在单调时钟范围内；内容就绪不等于桌面像素首帧。"
+      },
+      "cleanup": {
+        "exitCode": 0,
+        "survivors": []
+      },
+      "pid": 11972,
+      "windowMs": 325.4522,
+      "bounds": [
+        80,
+        80,
+        2440,
+        1600
+      ],
+      "contentIntervalMs": [
+        2912.4857,
+        3064.6636000000003
+      ]
+    }
+  ],
+  "limitation": "33ms polling plus capture overhead; pixel equivalence to final editor crop (final PNG must be inspected), not OCR or input latency. First process is not an OS cache cold boot.",
+  "temporaryRemoved": true
+}

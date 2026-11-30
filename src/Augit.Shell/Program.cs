@@ -23,6 +23,7 @@ internal static class Program
     [STAThread]
     private static int Main(string[] arguments)
     {
+        StartupStageTrace.Current.Record("main-entry");
         AugitLog.Initialize(arguments);
         // 更新器模式必须先于 WebView2/窗口初始化执行：它由暂存目录中的新版本启动，
         // 等待旧进程退出后替换目标目录，不能创建任何窗口或 WebView2。
@@ -41,6 +42,7 @@ internal static class Program
             }
 
             ShellOptions options = ShellOptions.Parse(arguments);
+            StartupStageTrace.Current.Record("runtime-probe-options");
             // 设置只读一次：主题与窗口摆放共用同一份快照，避免启动时读两遍文件。
             // 审计可显式指定设置文件，隔离运行不得读写用户设置。
             ApplicationSettings settings = LoadSettings(options.SettingsFile);
@@ -54,6 +56,7 @@ internal static class Program
             // 首次启动且当前目录是程序目录时，避免把发布目录当工作区（见 ShellStartup）。
             options = ShellStartup.ResolveLaunchWorkspace(options);
             RememberOpenedWorkspace(options);
+            StartupStageTrace.Current.Record("settings-workspace");
             AugitLog.Info($"options workspace={options.WorkspaceRoot} theme={options.Theme} isolated={options.HasIsolatedState}");
 
             // 同一工作区已经打开时激活原窗口并退出（产品规格 §2：
@@ -67,6 +70,7 @@ internal static class Program
 
             using ShellWindow window = new(options, settings.Window);
             window.Show();
+            StartupStageTrace.Current.Record("window-shown");
             // 登记窗口句柄，供后续同工作区实例激活本窗口。
             if (!options.HasIsolatedState)
             {

@@ -1,0 +1,12 @@
+{
+  "src/Augit.Shell/Program.cs": "d8edd324e32cedbbc51d266dc266ca4dc76153277a0b7bfff20344d3ca2b69ef",
+  "src/Augit.Shell/ShellWindow.cs": "d56fa08b6f2081d52b871c593185b54df8b022d23c58b7181995dcaafa82cc6d",
+  "src/Augit.Shell/StartupStageTrace.cs": "8bb427b929b0f5fd84994efc1fb2bbd4840739a70d87a96ddb4518e86b911a5c",
+  "web/src/live-data.js": "967fc926c15f9b3cdf81bed90b63bb2b1cda62d29d1ea67f0922931a4541ef6e",
+  "web/src/mockup.js": "664942ad4ca9196e299621701b3f82a90ecdb83cd35275b0926e64e603c3ef62",
+  "web/src/mockup.css": "543f4633d6981f9da557673d1e3722f9620d9ba2f00d718ccd0feec8f5643137",
+  "web/src/bridge.js": "6eff9f71e934f10fa1f5aa4152426ea268505da02f1facf014cb39100513bf52",
+  "tools/audit/measure-startup-screen.ps1": "64d1f384a55da0fdf941446e3936020e4b4fff5f91238d07aa1ec18bb912a96c",
+  "tools/audit/startup-screen-analysis.test.cjs": "09cc0e9fe6b27568a02fc82bc3cae451de5d18d6bf0e5c2bb3d4bf4168cb3faa",
+  "diagnosticHostTestDll": "dabe41b059d5cc254a896e840bb7c1f0b45ba4c258aac86f2179693e2ae170bb"
+}
