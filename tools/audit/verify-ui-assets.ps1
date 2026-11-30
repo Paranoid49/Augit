@@ -5,6 +5,8 @@
 $ErrorActionPreference = "Stop"
 $repo = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
 $pairs = @(
+  @{ Name = "ui-foundation.js"; Runtime = "web\src\ui-foundation.js"; Mockup = "docs\ux-mockups\ui-foundation.js" },
+  @{ Name = "settings-view.js"; Runtime = "web\src\settings-view.js"; Mockup = "docs\ux-mockups\settings-view.js" },
   @{ Name = "mockup.js";        Runtime = "web\src\mockup.js";        Mockup = "docs\ux-mockups\mockup.js" },
   @{ Name = "mockup.css";       Runtime = "web\src\mockup.css";       Mockup = "docs\ux-mockups\mockup.css" },
   @{ Name = "current-find.js";  Runtime = "web\src\current-find.js";  Mockup = "docs\ux-mockups\current-find.js" },

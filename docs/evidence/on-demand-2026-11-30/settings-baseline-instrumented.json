@@ -1,0 +1,538 @@
+{
+  "executable": "D:\\github\\Augit\\artifacts\\release-1.0.0-local-verify\\portable\\Augit\\Augit.exe",
+  "baselineRef": "64b3dd2",
+  "root": "C:\\Users\\wl024\\AppData\\Local\\Temp\\Augit-settings-demand-u2S2XP",
+  "platform": "10.0.26200",
+  "opens": [
+    {
+      "requestToReadyMs": 294.19999999925494,
+      "iteration": 0,
+      "preexisting": true,
+      "nativeReadyMs": 2292.8100999999997,
+      "observedReadyMs": 2336.9453999999996,
+      "native": {
+        "active": true,
+        "presentation": {
+          "boundsSyncedMilliseconds": 0,
+          "cloakedMilliseconds": 0,
+          "controllerReadyMilliseconds": 264,
+          "controllerReadyThread": 2,
+          "controllerStartedMilliseconds": 9,
+          "controllerVisibleMilliseconds": 0,
+          "creationThread": 2,
+          "height": 1344,
+          "initialTheme": "light",
+          "navigationStartedMilliseconds": 296,
+          "prepareStartedMilliseconds": 0,
+          "preparedMilliseconds": 0,
+          "presentedMilliseconds": 5758,
+          "renderedMilliseconds": 0,
+          "renderedThread": 0,
+          "scriptReadyThread": 2,
+          "scriptRegistrationReadyMilliseconds": 290,
+          "scriptRegistrationStartedMilliseconds": 265,
+          "surfaceColor": "#E9EAEE",
+          "transitionsDisabledRequestAccepted": true,
+          "width": 2080,
+          "windowShownMilliseconds": 0,
+          "x": 220,
+          "y": 168
+        },
+        "ready": true,
+        "revision": 0,
+        "saving": false,
+        "surfaceColor": "#E9EAEE",
+        "visible": true,
+        "window": 656956
+      },
+      "errors": [],
+      "focused": false,
+      "resources": [
+        {
+          "name": "/src/mockup.css",
+          "bytes": 0,
+          "duration": 10.5,
+          "fileBytes": 240635
+        },
+        {
+          "name": "/src/live-data.js",
+          "bytes": 0,
+          "duration": 11.800000000745058,
+          "fileBytes": 797310
+        },
+        {
+          "name": "/src/bridge.js",
+          "bytes": 0,
+          "duration": 1.5,
+          "fileBytes": 3943
+        },
+        {
+          "name": "/src/terminal-palette.js",
+          "bytes": 0,
+          "duration": 1.3999999985098839,
+          "fileBytes": 1226
+        },
+        {
+          "name": "/src/terminal-copy.js",
+          "bytes": 0,
+          "duration": 1.300000000745058,
+          "fileBytes": 475
+        },
+        {
+          "name": "/src/compact-dialog-focus.js",
+          "bytes": 0,
+          "duration": 1.300000000745058,
+          "fileBytes": 931
+        },
+        {
+          "name": "/src/terminal-loader.js",
+          "bytes": 0,
+          "duration": 1.300000000745058,
+          "fileBytes": 1485
+        },
+        {
+          "name": "/src/terminal-geometry.js",
+          "bytes": 0,
+          "duration": 1.2000000029802322,
+          "fileBytes": 994
+        },
+        {
+          "name": "/src/terminal-poller.js",
+          "bytes": 0,
+          "duration": 1.300000000745058,
+          "fileBytes": 1173
+        },
+        {
+          "name": "/src/refresh-queue.js",
+          "bytes": 0,
+          "duration": 1.199999999254942,
+          "fileBytes": 944
+        },
+        {
+          "name": "/src/markdown.js",
+          "bytes": 0,
+          "duration": 1.4000000022351742,
+          "fileBytes": 6635
+        },
+        {
+          "name": "/src/native-modal-state.js",
+          "bytes": 0,
+          "duration": 1.800000000745058,
+          "fileBytes": 1266
+        },
+        {
+          "name": "/src/ui-text.js",
+          "bytes": 0,
+          "duration": 1.699999999254942,
+          "fileBytes": 31218
+        },
+        {
+          "name": "/assets/augit.svg",
+          "bytes": 0,
+          "duration": 2.899999998509884,
+          "fileBytes": 624
+        },
+        {
+          "name": "/src/mockup.js",
+          "bytes": 0,
+          "duration": 1.5999999977648258,
+          "fileBytes": 568181
+        },
+        {
+          "name": "/vendor/jetbrains-mono/JetBrainsMono-Regular.woff2",
+          "bytes": 0,
+          "duration": 1.2000000029802322,
+          "fileBytes": 92164
+        }
+      ],
+      "navigation": [
+        {
+          "interactive": 2031.2000000029802,
+          "loaded": 2044
+        }
+      ],
+      "nodes": 74,
+      "closeMs": 300.10379999999986
+    },
+    {
+      "requestToReadyMs": 247.80000000074506,
+      "iteration": 1,
+      "preexisting": true,
+      "nativeReadyMs": 1790.9825999999994,
+      "observedReadyMs": 1840.2952999999998,
+      "native": {
+        "active": true,
+        "presentation": {
+          "boundsSyncedMilliseconds": 0,
+          "cloakedMilliseconds": 0,
+          "controllerReadyMilliseconds": 39,
+          "controllerReadyThread": 2,
+          "controllerStartedMilliseconds": 3,
+          "controllerVisibleMilliseconds": 0,
+          "creationThread": 2,
+          "height": 1344,
+          "initialTheme": "light",
+          "navigationStartedMilliseconds": 100,
+          "prepareStartedMilliseconds": 0,
+          "preparedMilliseconds": 0,
+          "presentedMilliseconds": 4502,
+          "renderedMilliseconds": 0,
+          "renderedThread": 0,
+          "scriptReadyThread": 2,
+          "scriptRegistrationReadyMilliseconds": 99,
+          "scriptRegistrationStartedMilliseconds": 39,
+          "surfaceColor": "#E9EAEE",
+          "transitionsDisabledRequestAccepted": true,
+          "width": 2080,
+          "windowShownMilliseconds": 0,
+          "x": 220,
+          "y": 168
+        },
+        "ready": true,
+        "revision": 1,
+        "saving": false,
+        "surfaceColor": "#E9EAEE",
+        "visible": true,
+        "window": 4591202
+      },
+      "errors": [],
+      "focused": false,
+      "resources": [
+        {
+          "name": "/src/mockup.css",
+          "bytes": 0,
+          "duration": 7.800000000745058,
+          "fileBytes": 240635
+        },
+        {
+          "name": "/src/live-data.js",
+          "bytes": 0,
+          "duration": 8.599999997764826,
+          "fileBytes": 797310
+        },
+        {
+          "name": "/src/bridge.js",
+          "bytes": 0,
+          "duration": 3.5,
+          "fileBytes": 3943
+        },
+        {
+          "name": "/src/terminal-palette.js",
+          "bytes": 0,
+          "duration": 4.300000000745058,
+          "fileBytes": 1226
+        },
+        {
+          "name": "/src/terminal-copy.js",
+          "bytes": 0,
+          "duration": 4.199999999254942,
+          "fileBytes": 475
+        },
+        {
+          "name": "/src/compact-dialog-focus.js",
+          "bytes": 0,
+          "duration": 4.399999998509884,
+          "fileBytes": 931
+        },
+        {
+          "name": "/src/terminal-geometry.js",
+          "bytes": 0,
+          "duration": 4.699999999254942,
+          "fileBytes": 994
+        },
+        {
+          "name": "/src/terminal-loader.js",
+          "bytes": 0,
+          "duration": 6.399999998509884,
+          "fileBytes": 1485
+        },
+        {
+          "name": "/src/terminal-poller.js",
+          "bytes": 0,
+          "duration": 5.599999997764826,
+          "fileBytes": 1173
+        },
+        {
+          "name": "/src/refresh-queue.js",
+          "bytes": 0,
+          "duration": 4.800000000745058,
+          "fileBytes": 944
+        },
+        {
+          "name": "/src/markdown.js",
+          "bytes": 0,
+          "duration": 6.900000002235174,
+          "fileBytes": 6635
+        },
+        {
+          "name": "/src/ui-text.js",
+          "bytes": 0,
+          "duration": 6.5,
+          "fileBytes": 31218
+        },
+        {
+          "name": "/src/native-modal-state.js",
+          "bytes": 0,
+          "duration": 5.699999999254942,
+          "fileBytes": 1266
+        },
+        {
+          "name": "/src/mockup.js",
+          "bytes": 0,
+          "duration": 2.100000001490116,
+          "fileBytes": 568181
+        },
+        {
+          "name": "/vendor/jetbrains-mono/JetBrainsMono-Regular.woff2",
+          "bytes": 0,
+          "duration": 1.9000000022351742,
+          "fileBytes": 92164
+        }
+      ],
+      "navigation": [
+        {
+          "interactive": 2032.199999999255,
+          "loaded": 2054.39999999851
+        }
+      ],
+      "nodes": 74,
+      "closeMs": 372.65920000000006
+    },
+    {
+      "requestToReadyMs": 268.9000000022352,
+      "iteration": 2,
+      "preexisting": true,
+      "nativeReadyMs": 1781.923600000002,
+      "observedReadyMs": 1833.7073000000019,
+      "native": {
+        "active": true,
+        "presentation": {
+          "boundsSyncedMilliseconds": 0,
+          "cloakedMilliseconds": 0,
+          "controllerReadyMilliseconds": 36,
+          "controllerReadyThread": 2,
+          "controllerStartedMilliseconds": 4,
+          "controllerVisibleMilliseconds": 0,
+          "creationThread": 2,
+          "height": 1344,
+          "initialTheme": "light",
+          "navigationStartedMilliseconds": 99,
+          "prepareStartedMilliseconds": 0,
+          "preparedMilliseconds": 0,
+          "presentedMilliseconds": 4609,
+          "renderedMilliseconds": 0,
+          "renderedThread": 0,
+          "scriptReadyThread": 2,
+          "scriptRegistrationReadyMilliseconds": 98,
+          "scriptRegistrationStartedMilliseconds": 36,
+          "surfaceColor": "#E9EAEE",
+          "transitionsDisabledRequestAccepted": true,
+          "width": 2080,
+          "windowShownMilliseconds": 0,
+          "x": 220,
+          "y": 168
+        },
+        "ready": true,
+        "revision": 2,
+        "saving": false,
+        "surfaceColor": "#E9EAEE",
+        "visible": true,
+        "window": 2295242
+      },
+      "errors": [],
+      "focused": false,
+      "resources": [
+        {
+          "name": "/src/mockup.css",
+          "bytes": 0,
+          "duration": 9.400000002235174,
+          "fileBytes": 240635
+        },
+        {
+          "name": "/src/live-data.js",
+          "bytes": 0,
+          "duration": 9.599999997764826,
+          "fileBytes": 797310
+        },
+        {
+          "name": "/src/bridge.js",
+          "bytes": 0,
+          "duration": 3.099999997764826,
+          "fileBytes": 3943
+        },
+        {
+          "name": "/src/terminal-palette.js",
+          "bytes": 0,
+          "duration": 3.600000001490116,
+          "fileBytes": 1226
+        },
+        {
+          "name": "/src/terminal-copy.js",
+          "bytes": 0,
+          "duration": 3.5,
+          "fileBytes": 475
+        },
+        {
+          "name": "/src/compact-dialog-focus.js",
+          "bytes": 0,
+          "duration": 7.599999997764826,
+          "fileBytes": 931
+        },
+        {
+          "name": "/src/terminal-geometry.js",
+          "bytes": 0,
+          "duration": 7.300000000745058,
+          "fileBytes": 994
+        },
+        {
+          "name": "/src/terminal-loader.js",
+          "bytes": 0,
+          "duration": 8.100000001490116,
+          "fileBytes": 1485
+        },
+        {
+          "name": "/src/terminal-poller.js",
+          "bytes": 0,
+          "duration": 8.100000001490116,
+          "fileBytes": 1173
+        },
+        {
+          "name": "/src/refresh-queue.js",
+          "bytes": 0,
+          "duration": 8.399999998509884,
+          "fileBytes": 944
+        },
+        {
+          "name": "/src/markdown.js",
+          "bytes": 0,
+          "duration": 9.600000001490116,
+          "fileBytes": 6635
+        },
+        {
+          "name": "/src/ui-text.js",
+          "bytes": 0,
+          "duration": 9.099999997764826,
+          "fileBytes": 31218
+        },
+        {
+          "name": "/src/native-modal-state.js",
+          "bytes": 0,
+          "duration": 8.400000002235174,
+          "fileBytes": 1266
+        },
+        {
+          "name": "/src/mockup.js",
+          "bytes": 0,
+          "duration": 2.399999998509884,
+          "fileBytes": 568181
+        },
+        {
+          "name": "/vendor/jetbrains-mono/JetBrainsMono-Regular.woff2",
+          "bytes": 0,
+          "duration": 1.8999999985098839,
+          "fileBytes": 92164
+        }
+      ],
+      "navigation": [
+        {
+          "interactive": 2035,
+          "loaded": 2068.5
+        }
+      ],
+      "nodes": 74,
+      "closeMs": 390.7046999999984
+    }
+  ],
+  "limitation": "CDP 与原生状态计时，不是桌面像素首帧；工作集含共享页。",
+  "hashes": {
+    "index.html": "af10f1b3983a5323e92a181f677a213845695bcaf848057676339b264390eaa3",
+    "settings-surface.html": "f19298c443516727b5936ebdd460179c751b62f6afc1688aa486ecd22e6b0d2f",
+    "src/live-data.js": "c76d40e0b634199f8331605753c87823cdf2859c6085f2931cf245c50a2996b7",
+    "src/mockup.js": "b88d49824c3923e0e34172c9500bea97f2ee1e1df95243e9fc89d155ca56e08a",
+    "src/settings-controller.js": "3e1fdf5a24c386957099a5ba54603c1b8a841cdbfe94880d94ed66c18370a300",
+    "src/settings-surface.js": "e179d14f98d51a74e2ed30cdfaba7de8f2cf799c762f91fe60e05264f55a0113",
+    "src/ui-foundation.js": "80d071a5ab6e8d846fdf875a08b4a5a3a6d557428857c7490f176e2870900adc",
+    "src/settings-view.js": "9d5504edbffb92fa0b8df74483db4b6e17a5a95edd66dd162c5fb37989eef3a1",
+    "executable": "3eb2fafe611464f700076aa65c2d0b67820c93f2137060a213c0666e11bd61df"
+  },
+  "port": 61436,
+  "pid": 8928,
+  "mainReadyMs": 3768.8368,
+  "processes": [
+    {
+      "id": 8928,
+      "parent": 20088,
+      "name": "Augit",
+      "started": "639316178040998181",
+      "workingSet": 74457088,
+      "privateBytes": 25452544,
+      "cpu": 2.203125
+    },
+    {
+      "id": 4392,
+      "parent": 8928,
+      "name": "msedgewebview2",
+      "started": "639316178043819480",
+      "workingSet": 144707584,
+      "privateBytes": 43175936,
+      "cpu": 2.375
+    },
+    {
+      "id": 14844,
+      "parent": 4392,
+      "name": "msedgewebview2",
+      "started": "639316178044046625",
+      "workingSet": 16330752,
+      "privateBytes": 3297280,
+      "cpu": 0.0625
+    },
+    {
+      "id": 22964,
+      "parent": 4392,
+      "name": "msedgewebview2",
+      "started": "639316178045262758",
+      "workingSet": 388255744,
+      "privateBytes": 365948928,
+      "cpu": 3.953125
+    },
+    {
+      "id": 14236,
+      "parent": 4392,
+      "name": "msedgewebview2",
+      "started": "639316178045294561",
+      "workingSet": 47603712,
+      "privateBytes": 13643776,
+      "cpu": 0.28125
+    },
+    {
+      "id": 21456,
+      "parent": 4392,
+      "name": "msedgewebview2",
+      "started": "639316178045506950",
+      "workingSet": 25649152,
+      "privateBytes": 8183808,
+      "cpu": 0.09375
+    },
+    {
+      "id": 24212,
+      "parent": 4392,
+      "name": "msedgewebview2",
+      "started": "639316178046062114",
+      "workingSet": 113385472,
+      "privateBytes": 61030400,
+      "cpu": 0.578125
+    },
+    {
+      "id": 6624,
+      "parent": 4392,
+      "name": "msedgewebview2",
+      "started": "639316178206413655",
+      "workingSet": 81510400,
+      "privateBytes": 37736448,
+      "cpu": 0.265625
+    }
+  ],
+  "exitCode": 0,
+  "survivors": [],
+  "temporaryRemoved": true
+}

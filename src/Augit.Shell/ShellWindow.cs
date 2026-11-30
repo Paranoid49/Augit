@@ -541,6 +541,15 @@ internal sealed partial class ShellWindow : IDisposable
             case "window/query":
                 return WindowState();
 
+            case "window/content-ready":
+                // 首次内容完成一次浏览器绘制机会后再预热，重复通知不推迟计时。
+                if (!_mainContentReady)
+                {
+                    _mainContentReady = true;
+                    ScheduleSettingsPrewarm();
+                }
+                return WindowState();
+
             case "window/drag":
                 // 不能就地进入移动循环：SendMessage(WM_NCLBUTTONDOWN) 会一直阻塞到松手，
                 // 网页层那次 invoke 只能等拖动结束才拿到响应（长拖动直接超时）。
@@ -926,9 +935,6 @@ internal sealed partial class ShellWindow : IDisposable
             _environment = _settingsOwner?._environment ?? await CoreWebView2Environment.CreateAsync(null, userDataFolder, environmentOptions);
             // 等待环境期间主窗可能已关闭；不能再用已归零的HWND创建控制器。
             if (_disposed) return;
-            // 环境已经就绪后立即预热设置页，和主 WebView 控制器并行；主窗导航完成后再启动
-            // 会让启动后第一次点击设置落到 1–2 秒的冷启动路径。
-            if (_settingsOwner is null) ScheduleSettingsPrewarm();
             if (_settingsOwner is not null) _settingsControllerStartedMilliseconds = _settingsStartupClock.ElapsedMilliseconds;
             TraceSettingsStage("controller-create-start");
             // 分开记录COM调用返回与异步完成，避免把同步阻塞和回调等待混为一段。
@@ -979,9 +985,6 @@ internal sealed partial class ShellWindow : IDisposable
             if (_settingsOwner is not null) _settingsNavigationStartedMilliseconds = _settingsStartupClock.ElapsedMilliseconds;
             TraceSettingsStage("navigation-start");
             webView.Navigate($"https://{DefaultVirtualHost}/{EntryDocument(_settingsOwner is not null)}{BuildQuery()}");
-            // 设置页与主窗同时开始预热，而不是等主窗导航完成后再延迟 1.2s；
-            // 否则启动后第一次点击齿轮仍可能落到冷启动路径。
-            if (_settingsOwner is null) ScheduleSettingsPrewarm();
         }
         catch (Exception exception)
         {
@@ -1018,8 +1021,6 @@ internal sealed partial class ShellWindow : IDisposable
             }
             if (eventArgs.IsSuccess)
             {
-                // 主窗页面加载完成后在后台预热设置子窗；点击齿轮时直接显示已构建好的页面。
-                if (_settingsOwner is null) ScheduleSettingsPrewarm();
                 return;
             }
             if (_settingsOwner is not null) { FailSettingsInitialization(new InvalidOperationException("设置导航失败。")); return; }

@@ -1,6 +1,6 @@
 // 设置回读执行真实函数，确保未变字体不触发全界面度量。
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
-const source=fs.readFileSync('web/src/live-data.js','utf8');
+const source=fs.readFileSync('web/src/settings-controller.js','utf8');
 const start=source.indexOf('async function loadSettings(');
 const declaration=source.slice(start,source.indexOf(String.fromCharCode(10)+'/**',start));
 const base={fontSize:12,codeFontSize:13,textFontFamily:'Microsoft YaHei UI',monospaceFontFamily:'JetBrains Mono'};

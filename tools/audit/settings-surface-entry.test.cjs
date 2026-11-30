@@ -4,7 +4,7 @@ test('设置入口只有共享样式与数据模块，不加载未使用的查�
  const html=fs.readFileSync('web/settings-surface.html','utf8');
  const allSources=[...html.matchAll(/(?:src|href)="([^"]+)"/g)].map(m=>m[1]);
  const sources=allSources.filter(source=>!source.startsWith('data:'));
- assert.deepEqual(sources,['assets/augit.svg','src/mockup.css','src/live-data.js']);
+ assert.deepEqual(sources,['assets/augit.svg','src/mockup.css','src/ui-foundation.js','src/settings-view.js','src/settings-surface.js']);
  assert.equal((html.match(/id="app"/g)||[]).length,1);
  for(const file of sources)assert.ok(fs.existsSync('web/'+file));
  const main=fs.readFileSync('web/index.html','utf8');

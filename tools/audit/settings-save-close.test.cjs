@@ -1,6 +1,6 @@
 // 执行真实保存函数：独立窗口确定关闭无需再次装配即将销毁的页面。
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
-const source=fs.readFileSync('web/src/live-data.js','utf8');
+const source=fs.readFileSync('web/src/settings-controller.js','utf8');
 const start=source.indexOf('async function saveSettings('),end=source.indexOf('\n/**',start);
 function harness({surface=true,saved={saved:true},current=true}={}){
  const calls=[],session={status:'draft',dialog:{querySelector:()=>null}};

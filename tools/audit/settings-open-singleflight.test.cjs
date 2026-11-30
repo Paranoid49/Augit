@@ -1,6 +1,6 @@
 // 重复入口必须复用当前设置节点，不能先关闭再创建并丢失草稿。
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
-const source=fs.readFileSync('web/src/live-data.js','utf8');
+const source=fs.readFileSync('web/src/settings-controller.js','utf8');
 const start=source.indexOf('function openSettingsDialog()');
 const declaration=source.slice(start,source.indexOf(String.fromCharCode(10)+'/**',start));
 test('再次打开设置保留现有表单及草稿，不触发关闭重建',()=>{

@@ -52,6 +52,7 @@ internal sealed partial class ShellWindow
     private bool _settingsPreloaded;
     private bool _settingsOpenRequested;
     private Timer? _settingsPrewarmTimer;
+    private bool _mainContentReady;
     private const uint SettingsStartupTimeoutMessage = 0x0400 + 8;
     private const uint SettingsPresentMessage = 0x0400 + 9;
     private const uint SettingsSurfaceThemeMessage = 0x0400 + 10;
@@ -154,7 +155,7 @@ internal sealed partial class ShellWindow
     /// </summary>
     private void PrewarmSettingsWindow()
     {
-        if (_settingsOwner is not null || _disposed || _settingsChild is not null)
+        if (_settingsOwner is not null || _disposed || !_mainContentReady || _settingsChild is not null)
         {
             return;
         }
@@ -164,7 +165,7 @@ internal sealed partial class ShellWindow
 
     private void ScheduleSettingsPrewarm(int delayMilliseconds = 0)
     {
-        if (_settingsOwner is not null || _disposed)
+        if (_settingsOwner is not null || _disposed || !_mainContentReady || _settingsChild is not null)
         {
             return;
         }
@@ -270,7 +271,7 @@ internal sealed partial class ShellWindow
             TraceSettingsStage("owner-activated");
             owner.Notify("settings/closed", new { revision = owner._settingsRevision });
             // 下一次打开也走预热路径；预热失败（从未真正显示过）不重试，避免错误循环。
-            if (_settingsReady) owner.ScheduleSettingsPrewarm(0);
+            if (_settingsReady) owner.ScheduleSettingsPrewarm();
         }
     }
 

@@ -9,7 +9,7 @@
 | 模块 | 状态 |
 | --- | --- |
 | 终端资源按需加载、空闲读取退避 | 第一批完成，见下文 |
-| 设置页精简与预热 | 待实施 |
+| 设置页精简与预热 | 第三批完成，见下文 |
 | 当前 Diff/文件刷新与 Git 查询解耦 | 第二批完成，见下文 |
 | 大文件软换行可见行渲染 | 待实施 |
 | 便携版启动阶段与首帧波动 | 待分析；CDP 就绪不等同屏幕首帧 |
@@ -103,3 +103,27 @@ node tools/audit/measure-refresh-decoupling.cjs $pw 'D:/github/Augit/artifacts/r
 ```
 
 正常停止通过 window/close；手动停止方式见第一批保留进程对象的命令，禁止按名称结束用户实例。
+
+## 第三批：设置页独立运行时与预热时机
+
+共享字体/图标与设置模板分别抽到 ui-foundation.js/settings-view.js；设置草稿、分类、搜索、保存和主题逻辑由 settings-controller.js 唯一实现，主窗注入工作区副作用，独立入口 settings-surface.js 不加载主工作区。54 份静态场景更新脚本引用；CSS 不变。共享资产审计增加两对文件。不增加运行时依赖。
+
+预热从环境/导航阶段移至主内容就绪并获得绘制机会之后，立即排队；显式开窗不等待此信号。试验过 1200ms 固定延时，首次开窗更慢，已经撤销。不能把 requestAnimationFrame 与任务队列通知称为桌面首帧完成。
+
+有效证据 settings-baseline-instrumented.json / settings-after-content.json：独立设置实际请求 JS 文件合计 1,415,781 → 126,638 字节，减少 91.1%。WebView2 resource timing 的 decodedBodySize 恒为零，字节数改由实际请求路径对应文件大小计算。request→原生 ready 三次分别 294.2/247.8/268.9ms 与 498.3/260.5/248.1ms；没有稳定开窗提速证据，首次候选更慢。主网页 ready 3768.8→3753.1ms，不构成启动提速。候选使用 Debug 原生构建、基线为旧正式 exe，比较存在构建差异，待最终 Release 包复验。
+
+额外 settings-focus.json / settings-baseline-focus.json 对照：搜索框 document.activeElement 在双方三次开窗后均未保持为输入框（等待2秒亦然）。记录为既有真实外壳/CDP 焦点未通过项，不能把浏览器功能通过写成原生焦点验收。分类切换、字号 Apply、主题预览取消及关闭重开通过；四份测量均正常退出、无归属进程残留、临时目录删除。settings-final.json 是等待焦点失败的诊断，不作为性能数据。
+
+自动化：36 项设置 Node、18 项浏览器（含独立入口浅/深主题）、75 项 Shell 定向测试通过；构建零警告错误（强制13.97s，最终增量4.23s），两个C#文件格式检查通过。verify-settings-extraction.cjs 对 64b3dd2 与当前的主窗/正文/设置/dirty设置、浅深两主题共8景截图 SHA256逐一一致。两个广泛视觉脚本有既有失败：typography 期望5项菜单而双方实际3项；offline-icons第二次点击菜单的旧选择器在双方首次展开后都不存在。对照证据 settings-equivalence.json 保留，不修改产品迎合失效脚本。
+
+基线四文件见第二批；本批 mockup.js MD5 F807A0DD11E75B2A58184598C9709EC5、live-data.js D892761C4CE8002D56B15487686ED10A；mockup.css 与 bridge.js 不变。六对脚本/样式共享资产字节一致，编码与 git diff --check 通过。Windows10、桌面连续帧、混合DPI未验证。
+
+复验（$pw 同前；所有脚本 finally 自动关闭其服务器/浏览器/应用，手动启停见第一批）：
+
+```powershell
+node tools/audit/live-shell.spec.cjs $pw --settings-performance-only
+node tools/audit/verify-settings-extraction.cjs $pw artifacts/settings-equivalence.json
+node --test tools/audit/settings-prewarm.test.cjs tools/audit/settings-hidden-startup.test.cjs tools/audit/settings-open-singleflight.test.cjs tools/audit/settings-save-close.test.cjs tools/audit/settings-surface-entry.test.cjs tools/audit/settings-typography-reload.test.cjs
+dotnet test tests/Augit.Shell.Tests --no-build --no-restore --filter 'FullyQualifiedName~IndependentSettings|FullyQualifiedName~SettingsStageTrace|FullyQualifiedName~ShellBridgeSettings|FullyQualifiedName~ShellAuditIsolation'
+node tools/audit/measure-settings-on-demand.cjs $pw src/Augit.Shell/bin/Debug/net10.0-windows/win-x64/Augit.exe artifacts/settings-recheck.json D:/github/Augit/web
+```

@@ -1261,7 +1261,7 @@ async function main() {
       console.log(`live-icons 通过 ${passed} 项断言`);
       return;
     }
-    if (!process.argv.includes('--refresh-performance-only') && !process.argv.includes('--terminal-performance-only') && !process.argv.includes('--workspace-delivery-only') && !process.argv.includes('--restoration-only') && !process.argv.includes('--reference-only') && !process.argv.includes('--review-only') && !process.argv.includes('--scene-alignment-only') && !process.argv.includes('--filter-popups-only') && !process.argv.includes('--settings-diff-only') && !process.argv.includes('--find-blame-only') && !process.argv.includes('--goal-conflict-only') && !process.argv.includes('--goal-log-only') && !process.argv.includes('--empty-session-only') && !process.argv.includes('--goal-remote-only') && !process.argv.includes('--goal-write-only') && !process.argv.includes('--goal-startup-only') && !process.argv.includes('--settings-state-only') && !process.argv.includes('--restoration-fixes-only') && !process.argv.includes('--pixel-remediation-only') && !process.argv.includes('--large-text-only')) {
+    if (!process.argv.includes('--settings-performance-only') && !process.argv.includes('--refresh-performance-only') && !process.argv.includes('--terminal-performance-only') && !process.argv.includes('--workspace-delivery-only') && !process.argv.includes('--restoration-only') && !process.argv.includes('--reference-only') && !process.argv.includes('--review-only') && !process.argv.includes('--scene-alignment-only') && !process.argv.includes('--filter-popups-only') && !process.argv.includes('--settings-diff-only') && !process.argv.includes('--find-blame-only') && !process.argv.includes('--goal-conflict-only') && !process.argv.includes('--goal-log-only') && !process.argv.includes('--empty-session-only') && !process.argv.includes('--goal-remote-only') && !process.argv.includes('--goal-write-only') && !process.argv.includes('--goal-startup-only') && !process.argv.includes('--settings-state-only') && !process.argv.includes('--restoration-fixes-only') && !process.argv.includes('--pixel-remediation-only') && !process.argv.includes('--large-text-only')) {
       await require('./live-layout.cjs')({ browser, port, stubHost, stubData, data: WORKSPACE, check });
     }
     if (process.argv.includes('--layout-only') || process.argv.includes('--layout-details-only')) {
@@ -1281,13 +1281,15 @@ async function main() {
       if (initialize) await page.addInitScript(initialize);
       const errors = [];
       page.on('pageerror', (error) => errors.push(error.message));
-      await page.goto(`http://127.0.0.1:${port}/index.html?${query}`, { waitUntil: 'load' });
+      const entry = sceneQuery.get('surface') === 'settings' ? 'settings-surface.html' : 'index.html';
+      await page.goto(`http://127.0.0.1:${port}/${entry}?${query}`, { waitUntil: 'load' });
       try {
         await page.waitForFunction('window.__augitReady === true', null, { timeout: 20000 });
       } catch {
         const st = await page.evaluate(() => ({ err: window.__augitError || null, live: !!window.__augitLive }));
         throw new Error('首屏未就绪 state=' + JSON.stringify(st) + ' pageErrors=' + JSON.stringify(errors.slice(0, 2)));
       }
+      if (entry === 'settings-surface.html') return { page, errors };
       try {
         await page.waitForFunction(
           'window.__augitGitReady === true && window.__augitHistoryReady === true',
@@ -1311,6 +1313,7 @@ async function main() {
     };
 
     const goalModules = {
+      '--settings-performance-only': './live-settings-performance.cjs',
       '--refresh-performance-only': './live-refresh-performance.cjs',
       '--terminal-performance-only': './live-terminal-performance.cjs',
       '--workspace-delivery-only': './live-workspace-delivery.cjs',

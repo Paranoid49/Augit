@@ -1,8 +1,8 @@
 // 隐藏的独立设置页必须能完成初始化，不能依赖可见页面才推进的动画帧。
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
-const source=fs.readFileSync('web/src/live-data.js','utf8');
+const source=fs.readFileSync('web/src/settings-surface.js','utf8');
 const start=source.indexOf('async function bootSettingsSurface()');
-const declaration=source.slice(start,source.indexOf('function bindIndependentSettingsEvents()',start));
+const declaration=source.slice(start,source.indexOf('try { await bootSettingsSurface();',start));
 
 test('控制器创建区分同步调用和异步等待，保留迟到关闭保护',()=>{
  const native=fs.readFileSync('src/Augit.Shell/ShellWindow.cs','utf8');
@@ -17,7 +17,7 @@ test('控制器创建区分同步调用和异步等待，保留迟到关闭保�
 test('捕获调用返回和异步完成分开计时，销毁保护与揭示顺序不变',()=>{
  const native=fs.readFileSync('src/Augit.Shell/ShellWindow.Settings.cs','utf8');
  const present=native.slice(native.indexOf('private async Task PresentSettingsWindowAsync()'),native.indexOf('private void RevealSettingsWindow()'));
- const steps=['TraceSettingsStage("capture-start")','Task capture = _controller!.CoreWebView2.CapturePreviewAsync','TraceSettingsStage("capture-issued")','await capture;','if (_disposed || _settingsClosing || owner._disposed) return;','TraceSettingsStage("capture-end")','PostMessage(_window, SettingsRevealMessage'];
+ const steps=['TraceSettingsStage("capture-start")','Task capture = _controller!.CoreWebView2.CapturePreviewAsync','TraceSettingsStage("capture-issued")','await WaitForCaptureAsync(capture, TimeSpan.FromMilliseconds(500))','if (_disposed || _settingsClosing || owner._disposed) return;','TraceSettingsStage("capture-end")','PostMessage(_window, SettingsRevealMessage'];
  let previous=-1;for(const step of steps){const at=present.indexOf(step,previous+1);assert.ok(at>previous,step);previous=at;}
  assert.equal(present.includes('Task.Delay'),false);assert.equal(present.includes('Task.Run'),false);
 });
@@ -51,8 +51,8 @@ test('准备显示与最终呈现都退出WebView消息回调后执行',()=>{
 });
 test('先请求宿主启动合成，再由宿主确认显示，不等待隐藏动画帧',async()=>{
  const calls=[],dialog={dataset:{},getBoundingClientRect(){calls.push('layout');return {};},focus(options){assert.equal(options.preventScroll,true);calls.push('search-focus');}};
- const context={window:{},document:{body:{dataset:{}},fonts:{ready:Promise.resolve()},head:{append(script){script.onload();}},createElement(){return {};},querySelector(){return dialog;},addEventListener(){}},
-  invoke:async method=>{calls.push(method);return method==='settings/read'?{theme:'Light'}:{saving:false,page:'appearance'};},openSettingsDialog(){},loadSettings:async(canApply,initial)=>{assert.equal(canApply(),true);assert.equal(initial,context.window.__augitLive.settings);},bindOverlayEscape(){},bindModalBackground(){},subscribe(){},syncSettingsBusy(){},switchSettingsPage(){},previewThemeName:()=> 'light',applyPageTheme(){},requestAnimationFrame(){throw Error('隐藏窗口不得等待动画帧');},setTimeout(){throw Error('不得以固定延时掩盖首次呈现');}};
+ const context={window:{},document:{body:{dataset:{}},getElementById:()=>({}),fonts:{ready:Promise.resolve()},head:{append(script){script.onload();}},createElement(){return {};},querySelector(){return dialog;},addEventListener(){}},
+  invoke:async method=>{calls.push(method);return method==='settings/read'?{theme:'Light'}:{saving:false,page:'appearance'};},openSettingsDialog(){},loadSettings:async(canApply,initial)=>{assert.equal(canApply(),true);assert.equal(initial,context.window.__augitLive.settings);},bindOverlayEscape(){},bindModalBackground(){},subscribe(){},setSettingsWritePending(){},syncSettingsBusy(){},switchSettingsPage(){},previewThemeName:()=> 'light',applyPageTheme(){},requestAnimationFrame(){throw Error('隐藏窗口不得等待动画帧');},setTimeout(){throw Error('不得以固定延时掩盖首次呈现');}};
  vm.createContext(context);vm.runInContext(declaration,context);await context.bootSettingsSurface();
  assert.equal(context.window.__augitReady,true);assert.deepEqual(calls,['settings/read','layout','window/settings-ready','search-focus','window/settings-present']);
 });

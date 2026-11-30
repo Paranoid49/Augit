@@ -1,0 +1,68 @@
+[
+  {
+    "theme": "light",
+    "scene": "main-project",
+    "sha256": "d0027f66e3ddd2732c65ec340b9594da75c8f08f16c34422d5baa8e7720a616b",
+    "menus": [
+      {
+        "items": 3,
+        "menuToggle": 0
+      },
+      {
+        "items": 3,
+        "menuToggle": 0
+      }
+    ]
+  },
+  {
+    "theme": "light",
+    "scene": "text-viewer",
+    "sha256": "d39bf5ff721c63370a0a6d636e7c79e24d75b9d9eb4a216bf4c8c7973245198e",
+    "menus": []
+  },
+  {
+    "theme": "light",
+    "scene": "settings",
+    "sha256": "55f280944b2249a64ba45595b31ae87d9feefb2ef3e665f60c7167aaa4755110",
+    "menus": []
+  },
+  {
+    "theme": "light",
+    "scene": "settings-dirty",
+    "sha256": "aa2b785ffae540fcf4dfb9f0044754c9954ee48f7fd413752942e1f3929a6a2b",
+    "menus": []
+  },
+  {
+    "theme": "dark",
+    "scene": "main-project",
+    "sha256": "c330b8b932c87ea71d6e0bae9867d8c5788aa5d521dd3a14bfc6b7453474ef6d",
+    "menus": [
+      {
+        "items": 3,
+        "menuToggle": 0
+      },
+      {
+        "items": 3,
+        "menuToggle": 0
+      }
+    ]
+  },
+  {
+    "theme": "dark",
+    "scene": "text-viewer",
+    "sha256": "61252cc2619ce632e1ff64fe467770dd55d47f438647546b494a22990466446e",
+    "menus": []
+  },
+  {
+    "theme": "dark",
+    "scene": "settings",
+    "sha256": "bf050019f6686bafc279128d1f48bb511617d32a2759894fad4a44e7baa8d344",
+    "menus": []
+  },
+  {
+    "theme": "dark",
+    "scene": "settings-dirty",
+    "sha256": "ea44e32b1ce39faa277029120fc7b3550e8f08e8b8b937693c4d8c3cc65dd519",
+    "menus": []
+  }
+]
