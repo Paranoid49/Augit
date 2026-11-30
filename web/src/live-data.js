@@ -6111,7 +6111,7 @@ function applyDisplayOptionMarkers() {
   const wrap = !!(live.displayOptions && live.displayOptions.wrap);
   const view = document.querySelector(".code-view, .diff-columns");
   if (view) view.classList.toggle("wrap", wrap);
-  // 大文件预览的虚拟窗口按统一行高定位；启用软换行时退回完整行构建，关闭时恢复窗口层。
+  // 大文件窗口在软换行变化时校正高度，保留全文模型和选择。
   if (typeof window.__augitApplyLargeTextWrap === "function") window.__augitApplyLargeTextWrap(view, wrap);
   const button = document.querySelector('.document-toolbar [aria-label="Soft Wraps"]');
   if (button) {

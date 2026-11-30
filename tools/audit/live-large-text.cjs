@@ -8,6 +8,8 @@
 //
 // 可单独运行：node tools/audit/live-shell.spec.cjs <playwright> --large-text-only
 module.exports = async function liveLargeText({ openScene, check }) {
+  await require('./live-wrap-geometry.cjs')({ openScene, check });
+  if (process.argv.includes('--wrap-geometry-only')) return;
   // ---- 2,000 行正常入口：全文语义 -------------------------------------------
   const { page } = await openScene('scene=main-project&theme=dark');
   const fixture = await page.evaluate(() => {
@@ -293,7 +295,7 @@ module.exports = async function liveLargeText({ openScene, check }) {
   }));
   check('普通文本文档仍使用完整行渲染而不是窗口层: ' + JSON.stringify(small), small.virtual === false && small.rows > 0);
 
-  // ---- 软换行回退与恢复 ----------------------------------------------------
+  // ---- 软换行窗口切换 ----------------------------------------------------
   await page.evaluate(() => window.__augitOpenDocument('big.txt'));
   await page.waitForFunction(() => {
     const code = document.querySelector('.editor-content .code-view');
@@ -302,8 +304,8 @@ module.exports = async function liveLargeText({ openScene, check }) {
   await page.locator('.document-toolbar [aria-label="Soft Wraps"]').click();
   await page.waitForFunction(() => {
     const code = document.querySelector('.editor-content .code-view');
-    return !!code && !code.__augitVirtual && code.dataset.virtualWrap === '1'
-      && code.querySelectorAll('.code-line').length === 2000;
+    return !!code && !!code.__augitVirtual && code.classList.contains('wrap')
+      && code.querySelectorAll('.code-line').length < 120;
   }, null, { timeout: 15000 });
   const wrapOn = await page.evaluate(() => {
     const code = document.querySelector('.editor-content .code-view');
@@ -314,8 +316,8 @@ module.exports = async function liveLargeText({ openScene, check }) {
       virtualWrap: code.dataset.virtualWrap,
     };
   });
-  check('打开软换行时退回完整行构建以保证换行语义: ' + JSON.stringify(wrapOn),
-    wrapOn.virtual === false && wrapOn.wrap === true && wrapOn.virtualWrap === '1' && wrapOn.rows === 2000);
+  check('打开软换行仍保留全文窗口层: ' + JSON.stringify(wrapOn),
+    wrapOn.virtual === true && wrapOn.wrap === true && wrapOn.rows < 120);
   await page.locator('.document-toolbar [aria-label="Soft Wraps"]').click();
   await page.waitForFunction(() => {
     const code = document.querySelector('.editor-content .code-view');
@@ -390,9 +392,8 @@ module.exports = async function liveLargeText({ openScene, check }) {
     normalFind.status === '1/1' && normalFind.line === 79999 && normalFind.scrollTop > 100000 && normalFind.rows < 120);
   await page.keyboard.press('Escape');
 
-  // ---- 80,000 行软换行回退：全量行构建的成本与操作边界 ----------------------
-  // 已知实现边界：软换行开启时退回完整行构建。这里量化 80,000 行的构建、
-  // 滚动、Find、Go to Line、全选与关闭成本，避免把「能打开」写成没有代价。
+  // ---- 80,000 行软换行窗口：全文操作与有界节点数 ---------------------------
+  // 保留滚动、Find、Go to Line、全选与关闭；软换行也不能建立全文节点。
   const wrapBaseline = await page.evaluate(() => ({
     rows: document.querySelectorAll('.editor-content .code-line').length,
     heap: (performance.memory && performance.memory.usedJSHeapSize) || null,
@@ -401,7 +402,7 @@ module.exports = async function liveLargeText({ openScene, check }) {
   await page.locator('.document-toolbar [aria-label="Soft Wraps"]').click();
   await page.waitForFunction(() => {
     const code = document.querySelector('.editor-content .code-view');
-    return !!code && !code.__augitVirtual && code.querySelectorAll('.code-line').length === 80000;
+    return !!code && !!code.__augitVirtual && code.classList.contains('wrap') && code.querySelectorAll('.code-line').length < 120;
   }, null, { timeout: 120000 });
   const wrapBuildMs = Date.now() - wrapStarted;
   const wrapped = await page.evaluate(() => {
@@ -414,8 +415,8 @@ module.exports = async function liveLargeText({ openScene, check }) {
       scrollHeight: code.scrollHeight,
     };
   });
-  check('80,000 行打开软换行会退回全量 DOM（登记边界）: ' + JSON.stringify([wrapped.virtual, wrapped.rows, wrapped.wrap, wrapBuildMs]),
-    wrapped.virtual === false && wrapped.rows === 80000 && wrapped.wrap === true);
+  check('80,000 行打开软换行仍只渲染窗口: ' + JSON.stringify([wrapped.virtual, wrapped.rows, wrapped.wrap, wrapBuildMs]),
+    wrapped.virtual === true && wrapped.rows < 120 && wrapped.wrap === true);
   check('80,000 行软换行构建耗时低于 15 秒: ' + wrapBuildMs + 'ms', wrapBuildMs < 15000);
   const wrapBottom = await page.evaluate(async () => {
     const code = document.querySelector('.editor-content .code-view');
@@ -441,7 +442,7 @@ module.exports = async function liveLargeText({ openScene, check }) {
     };
   });
   check('80,000 行软换行下 Find 仍定位到末尾行: ' + JSON.stringify(wrapFind),
-    wrapFind.status === '1/1' && wrapFind.line === 79999 && wrapFind.rows === 80000);
+    wrapFind.status === '1/1' && wrapFind.line === 79999 && wrapFind.rows < 120);
   await page.keyboard.press('Escape');
   await page.locator('.editor-content .code-view').click({ position: { x: 200, y: 40 } });
   await page.keyboard.press('Control+g');
@@ -459,7 +460,7 @@ module.exports = async function liveLargeText({ openScene, check }) {
   await page.keyboard.press('Control+a');
   await page.waitForTimeout(300);
   const wrapSelection = await page.evaluate(() => {
-    const text = window.getSelection() ? window.getSelection().toString() : '';
+    const text = document.querySelector('.editor-content .code-view').__augitVirtual.selectedText();
     return { length: text.length, expected: window.__limitDocs['normal-big.txt'].text.length };
   });
   check('80,000 行软换行下全选覆盖全文: ' + JSON.stringify(wrapSelection),

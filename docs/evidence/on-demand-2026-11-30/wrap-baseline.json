@@ -1,0 +1,40 @@
+{
+  "executable": "D:\\github\\Augit\\artifacts\\release-1.0.0-local-verify\\portable\\Augit\\Augit.exe",
+  "baselineRef": "dfecc6c",
+  "root": "C:\\Users\\wl024\\AppData\\Local\\Temp\\Augit-wrap-demand-8a30NA",
+  "platform": "10.0.26200",
+  "samples": [
+    {
+      "ms": 3021,
+      "rows": 80000,
+      "wrap": true,
+      "virtual": false
+    },
+    {
+      "ms": 2940,
+      "rows": 80000,
+      "wrap": true,
+      "virtual": false
+    },
+    {
+      "ms": 3931.599999997765,
+      "rows": 80000,
+      "wrap": true,
+      "virtual": false
+    }
+  ],
+  "limitation": "真实文件及WebView2；完成时间为DOM加双动画帧，不等同桌面像素。",
+  "hashes": {
+    "src/live-data.js": "370b77a1717d63ed38ad0bf839899b61a21d78df4bee99cbeb7c7a302639c081",
+    "src/mockup.js": "8269b4765c847ec9a2d87acb27db90d72f9563557f8db55c910f0d5c5fee11c7",
+    "src/mockup.css": "2512bb499aa519d3054e5b1a85e9e1cb8ca5192537c5a178d9e7c27948f216a3",
+    "src/large-text-view.js": "1e45e3601188a2cb287229909fd3581cb491d83db287b1e382794b71a9c07697"
+  },
+  "fileBytes": 10548893,
+  "port": 62842,
+  "pid": 20172,
+  "errors": [],
+  "exitCode": 0,
+  "survivors": [],
+  "temporaryRemoved": true
+}

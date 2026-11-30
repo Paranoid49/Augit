@@ -11,7 +11,7 @@
 | 终端资源按需加载、空闲读取退避 | 第一批完成，见下文 |
 | 设置页精简与预热 | 第三批完成，见下文 |
 | 当前 Diff/文件刷新与 Git 查询解耦 | 第二批完成，见下文 |
-| 大文件软换行可见行渲染 | 待实施 |
+| 大文件软换行可见行渲染 | 第四批完成，见下文 |
 | 便携版启动阶段与首帧波动 | 待分析；CDP 就绪不等同屏幕首帧 |
 
 ## 第一批：终端
@@ -126,4 +126,31 @@ node tools/audit/verify-settings-extraction.cjs $pw artifacts/settings-equivalen
 node --test tools/audit/settings-prewarm.test.cjs tools/audit/settings-hidden-startup.test.cjs tools/audit/settings-open-singleflight.test.cjs tools/audit/settings-save-close.test.cjs tools/audit/settings-surface-entry.test.cjs tools/audit/settings-typography-reload.test.cjs
 dotnet test tests/Augit.Shell.Tests --no-build --no-restore --filter 'FullyQualifiedName~IndependentSettings|FullyQualifiedName~SettingsStageTrace|FullyQualifiedName~ShellBridgeSettings|FullyQualifiedName~ShellAuditIsolation'
 node tools/audit/measure-settings-on-demand.cjs $pw src/Augit.Shell/bin/Debug/net10.0-windows/win-x64/Augit.exe artifacts/settings-recheck.json D:/github/Augit/web
+```
+
+## 第四批：大文件软换行窗口
+
+使用原有全文 UTF-16 偏移模型，软换行不再销毁控制器并创建全部行。变高 Fenwick 索引保存估计/实测行高；视口加8行缓冲只测实际节点，前方校正保持首个可见逻辑行及行内位置，末尾校正保持底部。宽度、字体、行距及换行开关改变时重建估计，不创建离屏节点。开关保持全文选择和查找；Find 定位到实际字符矩形，避免超长单行只露出行首。PageUp/Down 按视口像素移动，指针选择按浏览器字符命中再换算全文偏移。
+
+未测量行高是估计值，因此滚动条总长度随访问区域校正；单个超长逻辑行仍整体创建文本节点，未实现行内分片。全文模型和高度数组仍按行数占用内存。本批不声称解决所有极端长行性能或 NVDA 连续全文朗读问题，也未修改预览截断阈值或只读语义。权威核对 SoftWrapModelImpl.java 的逻辑/视觉映射与 reinitSettings、SoftWrapRecalculationManager.kt 的字体/Tab重算；窗口实现是 Augit 自身方案，不声称照搬 IDEA。
+
+同一既有正式外壳、独立仓库、实际 UTF-8 文件 10,548,893 字节/80,000行，对照 dfecc6c 与候选 web。有效 JSON wrap-baseline-instrumented.json / wrap-candidate-instrumented.json：
+
+| 指标 | 基线三次 | 候选三次 |
+| --- | --- | --- |
+| 同步点击及布局 ms | 1935.8 / 1927.5 / 1650.5 | 14.8 / 8.6 / 8.1 |
+| 加两次动画帧的完成 ms | 3076.7 / 3781.5 / 3023.3 | 2003.6 / 1460.1 / 1479.4 |
+| 行节点 | 80000 / 80000 / 80000 | 18 / 25 / 25 |
+
+同步阶段中位减少99.6%，含帧等待中位减少51.9%。页面均 visible/focused，仍有约1.5秒帧等待，不能把同步8.6ms宣称为用户可见响应。真实末行跳转和全文复制通过。四轮（含未拆分计时的初轮）全部正常退出、无进程残留、临时目录删除；结果为CDP诊断，不是桌面像素首帧。
+
+浏览器34项通过：原30项全文操作和新增4项混排/Tab/空行与全DOM高度相等、超长单行命中、宽度/字体锚点、跨换行指针选择。80,000行浏览器切换3733→43ms，只作为另一环境诊断。高度索引随机200次更新与朴素前缀和/位置查找对照通过。共享资产、JS语法、diff空白检查通过。广泛警告横幅脚本 verify-ux-large-file-preview 在旧中文文案断言失败，当前实际为英文；本批未改横幅函数或文案，不以更改视觉稿使其通过。
+
+本批四文件 MD5：mockup.js F807A0DD11E75B2A58184598C9709EC5→C7ACE35A0151361D3B69DC996F9DFAFF；mockup.css 3D8456770FD4C834A82FCBA8A6ED10B7→24AEFD00F7F3039F3D5C98F33C6CA56A；live-data.js D892761C4CE8002D56B15487686ED10A→004C6130DF95EF51C00DEB51C809224A（仅注释）；bridge.js仍457EC3159FC3A91F727C20E27F43207E。共享六对资产字节一致，无新增依赖。
+
+```powershell
+node --test tools/audit/large-text-height-index.test.cjs
+node tools/audit/live-shell.spec.cjs $pw --large-text-only
+node tools/audit/measure-wrap-on-demand.cjs $pw artifacts/release-1.0.0-local-verify/portable/Augit/Augit.exe artifacts/wrap-recheck.json D:/github/Augit/web
+# 基线在末尾加 dfecc6c；脚本自行关闭测试外壳并删除隔离文件，手动启停见第一批。
 ```

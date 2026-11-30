@@ -16,14 +16,46 @@
 // `caretRangeFromPoint()` 落到可见行内的字符，再换算成全文偏移；拖到视口外时自动
 // 滚动并按新窗口继续扩展。复制时按全文偏移切片，不依赖当前窗口。
 //
-// 软换行（`.code-view.wrap`）下行高不再统一，当前版本在启用换行时退回既有的
-// 分块全量 DOM 路径；这是已登记的边界，不把「窗口内选择」静默变成产品行为。
+// 软换行使用变高索引：未显示行先估计，窗口内按浏览器真实排版校正；全文语义不依赖估计。
 (function (global) {
   "use strict";
 
   const OVERSCAN_ROWS = 8;
   const AUTO_SCROLL_MAX = 48;
   const controllers = new Set();
+
+  // Fenwick 索引支持行高校正、前缀高度和像素到逻辑行的 O(log n) 映射。
+  class HeightIndex {
+    constructor(values) {
+      this.values = Float64Array.from(values);
+      this.tree = new Float64Array(values.length + 1);
+      for (let i = 1; i < this.tree.length; i++) {
+        this.tree[i] += this.values[i - 1];
+        const parent = i + (i & -i);
+        if (parent < this.tree.length) this.tree[parent] += this.tree[i];
+      }
+    }
+    top(index) {
+      let sum = 0;
+      for (let i = index; i > 0; i -= i & -i) sum += this.tree[i];
+      return sum;
+    }
+    set(index, height) {
+      const delta = height - this.values[index];
+      this.values[index] = height;
+      for (let i = index + 1; i < this.tree.length; i += i & -i) this.tree[i] += delta;
+    }
+    lineAt(pixel) {
+      let index = 0, sum = 0;
+      for (let bit = 2 ** Math.floor(Math.log2(this.values.length)); bit; bit = Math.floor(bit / 2)) {
+        const next = index + bit;
+        if (next < this.tree.length && sum + this.tree[next] <= pixel) {
+          index = next; sum += this.tree[next];
+        }
+      }
+      return Math.min(index, this.values.length - 1);
+    }
+  }
 
   function normalizeText(text) {
     return String(text == null ? "" : text).replace(/\r\n?/g, "\n");
@@ -75,6 +107,8 @@
       matches: [],
       currentMatch: -1,
       rowHeight: 22,
+      heights: null,
+      metricKey: "",
       rendered: new Map(),
       matchStarts: [],
       frame: 0,
@@ -124,7 +158,7 @@
       // 两者取大才是真实行距（在 `measureCodeViews()` 尚未写入变量时会差 2px）。
       const probe = document.createElement("div");
       probe.className = "code-line";
-      probe.style.cssText = "position:absolute;visibility:hidden;pointer-events:none;top:-10000px;left:0;width:1px";
+      probe.style.cssText = "position:absolute;visibility:hidden;pointer-events:none;top:-10000px;left:0;width:200px";
       probe.innerHTML = '<span class="line-number">1</span><span> </span>';
       lines.append(probe);
       const height = probe.getBoundingClientRect().height;
@@ -136,15 +170,39 @@
 
     function refreshMetrics() {
       const next = measureRowHeight();
-      if (Math.abs(next - state.rowHeight) < 0.01) return;
+      const style = getComputedStyle(code);
+      const wrap = code.classList.contains("wrap");
+      const key = [next, code.clientWidth, wrap, style.font, style.letterSpacing, style.getPropertyValue("--code-gutter-width")].join("|");
+      if (key === state.metricKey) return;
+      const anchor = lineAt(code.scrollTop);
+      const fraction = (code.scrollTop - lineTop(anchor)) / lineHeight(anchor);
+      state.metricKey = key;
       state.rowHeight = next;
+      state.heights = null;
+      if (wrap) {
+        const canvas = document.createElement("canvas").getContext("2d");
+        canvas.font = style.font;
+        const charWidth = canvas.measureText("0").width + (parseFloat(style.letterSpacing) || 0);
+        const columns = Math.max(1, (code.clientWidth - (parseFloat(style.getPropertyValue("--code-gutter-width")) || 51) - 7) / (charWidth || 8));
+        state.heights = new HeightIndex(model.lineStarts.map((start, index) =>
+          Math.max(1, Math.ceil((lineEndOf(model, index) - start) / columns)) * next));
+      }
+      lines.style.height = `${lineTop(model.lineCount)}px`;
+      code.scrollTop = lineTop(anchor) + fraction * lineHeight(anchor);
       relayout();
     }
 
+    function lineTop(index) { return state.heights ? state.heights.top(index) : index * state.rowHeight; }
+    function lineHeight(index) { return state.heights ? state.heights.values[index] : state.rowHeight; }
+    function lineAt(pixel) {
+      return state.heights ? state.heights.lineAt(Math.max(0, pixel))
+        : clamp(Math.floor(pixel / state.rowHeight), 0, model.lineCount - 1);
+    }
+
     function relayout() {
-      lines.style.height = `${model.lineCount * state.rowHeight}px`;
+      lines.style.height = `${lineTop(model.lineCount)}px`;
       for (const [index, row] of state.rendered) {
-        row.style.top = `${index * state.rowHeight}px`;
+        row.style.top = `${lineTop(index)}px`;
       }
       render(true);
     }
@@ -265,9 +323,10 @@
     function ensureRow(index) {
       let row = state.rendered.get(index);
       const active = index === state.activeLine ? "1" : "0";
-      const { body, signature } = buildBody(index);
-      const fullSignature = `${active}|${signature}`;
+      const { signature } = segmentsForLine(index);
+      const fullSignature = `${active}|${code.classList.contains("show-whitespace")}|${signature}`;
       if (row && row.dataset.signature === fullSignature) return row;
+      const { body } = buildBody(index);
       if (!row) {
         row = document.createElement("div");
         row.className = "code-line";
@@ -277,7 +336,7 @@
         row.setAttribute("aria-setsize", String(model.lineCount));
         row.setAttribute("aria-posinset", String(index + 1));
         if (index === state.activeLine) row.setAttribute("aria-current", "true");
-        row.style.top = `${index * state.rowHeight}px`;
+        row.style.top = `${lineTop(index)}px`;
         const number = document.createElement("span");
         number.className = "line-number";
         number.setAttribute("aria-hidden", "true");
@@ -306,25 +365,46 @@
 
     function visibleRange() {
       const height = code.clientHeight || 1;
-      const first = Math.max(0, Math.floor(code.scrollTop / state.rowHeight) - OVERSCAN_ROWS);
+      const first = Math.max(0, lineAt(code.scrollTop) - OVERSCAN_ROWS);
       const last = Math.min(
         model.lineCount - 1,
-        Math.ceil((code.scrollTop + height) / state.rowHeight) + OVERSCAN_ROWS,
+        lineAt(code.scrollTop + height) + OVERSCAN_ROWS + 1,
       );
       return { first, last };
     }
 
     function render(force) {
       if (state.frame && !force) return;
-      const { first, last } = visibleRange();
-      for (const [index, row] of [...state.rendered]) {
-        if (index < first || index > last) {
-          row.remove();
-          state.rendered.delete(index);
+      // 校正估计高度时固定视口首行及行内位置，防止前方 overscan 的变化推动当前阅读位置。
+      for (let pass = 0; pass < 3; pass++) {
+        const { first, last } = visibleRange();
+        for (const [index, row] of [...state.rendered]) {
+          if (index < first || index > last) {
+            row.remove();
+            state.rendered.delete(index);
+          }
         }
+        for (let index = first; index <= last; index++) ensureRow(index);
+        state.lastRange = { first, last };
+        if (!state.heights) break;
+        const anchor = lineAt(code.scrollTop);
+        const within = code.scrollTop - lineTop(anchor);
+        const bottom = code.scrollTop > 0 && code.scrollTop + code.clientHeight >= code.scrollHeight - 2;
+        const measured = [...state.rendered].map(([index, row]) => [index, row.getBoundingClientRect().height]);
+        let changed = false;
+        for (const [index, height] of measured) {
+          if (height > 0 && Math.abs(height - lineHeight(index)) > 0.01) {
+            state.heights.set(index, height); changed = true;
+          }
+        }
+        if (!changed) break;
+        lines.style.height = `${lineTop(model.lineCount)}px`;
+        for (const [index, row] of state.rendered) row.style.top = `${lineTop(index)}px`;
+        code.scrollTop = bottom ? code.scrollHeight : lineTop(anchor) + Math.min(within, lineHeight(anchor) - 1);
+        const next = visibleRange();
+        if (next.first === first && next.last === last) break;
+        if (pass === 2) scheduleRender();
       }
-      for (let index = first; index <= last; index++) ensureRow(index);
-      state.lastRange = { first, last };
     }
 
     function scheduleRender() {
@@ -366,9 +446,9 @@
           return lineEndOf(model, index);
         }
       }
-      // 空行、行号列或行末空白处：按统一行高落到字符起点，避免拖选时选择跳行。
+      // 空行、行号列或行末空白处：通过当前高度索引定位逻辑行。
       const index = clamp(
-        Math.floor((y - rect.top + code.scrollTop) / state.rowHeight),
+        lineAt(y - rect.top + code.scrollTop),
         0,
         model.lineCount - 1,
       );
@@ -468,7 +548,7 @@
     function activateLine(index) {
       if (!Number.isInteger(index) || index < 0 || index >= model.lineCount) return;
       state.activeLine = index;
-      const top = index * state.rowHeight;
+      const top = lineTop(index);
       const height = code.clientHeight || 1;
       if (top < code.scrollTop) code.scrollTop = top;
       else if (top + state.rowHeight > code.scrollTop + height) code.scrollTop = top + state.rowHeight - height;
@@ -483,7 +563,7 @@
       if (!event.ctrlKey && !event.metaKey && !event.altKey) {
         if (event.key === "ArrowDown" || event.key === "ArrowUp") {
           event.preventDefault();
-          const current = state.activeLine >= 0 ? state.activeLine : Math.max(0, Math.floor(code.scrollTop / state.rowHeight));
+          const current = state.activeLine >= 0 ? state.activeLine : lineAt(code.scrollTop);
           const next = clamp(current + (event.key === "ArrowDown" ? 1 : -1), 0, model.lineCount - 1);
           if (event.shiftKey) {
             if (state.anchor < 0) state.anchor = model.lineStarts[current];
@@ -497,9 +577,10 @@
         }
         if (event.key === "PageUp" || event.key === "PageDown") {
           event.preventDefault();
-          const current = state.activeLine >= 0 ? state.activeLine : Math.max(0, Math.floor(code.scrollTop / state.rowHeight));
-          const page = Math.max(1, Math.floor((code.clientHeight || state.rowHeight) / state.rowHeight) - 1);
-          const next = clamp(current + (event.key === "PageDown" ? page : -page), 0, model.lineCount - 1);
+          const current = state.activeLine >= 0 ? state.activeLine : lineAt(code.scrollTop);
+          const delta = Math.max(state.rowHeight, code.clientHeight - state.rowHeight) * (event.key === "PageDown" ? 1 : -1);
+          code.scrollTop += delta;
+          const next = lineAt(code.scrollTop);
           if (event.shiftKey) {
             if (state.anchor < 0) state.anchor = model.lineStarts[current];
             state.focus = event.key === "PageDown" ? lineEndOf(model, next) : model.lineStarts[next];
@@ -507,12 +588,14 @@
             state.anchor = -1;
             state.focus = -1;
           }
-          activateLine(next);
+          state.activeLine = next;
+          render(true);
+          code.setAttribute("aria-activedescendant", `virtual-line-${next + 1}`);
           return;
         }
         if (event.key === "Home" || event.key === "End") {
           event.preventDefault();
-          const current = state.activeLine >= 0 ? state.activeLine : Math.max(0, Math.floor(code.scrollTop / state.rowHeight));
+          const current = state.activeLine >= 0 ? state.activeLine : lineAt(code.scrollTop);
           const target = event.key === "Home" ? 0 : model.lineCount - 1;
           if (event.shiftKey) {
             if (state.anchor < 0) state.anchor = model.lineStarts[current];
@@ -539,7 +622,7 @@
     }
 
     const resize = typeof ResizeObserver === "function"
-      ? new ResizeObserver(() => scheduleRender())
+      ? new ResizeObserver(() => { refreshMetrics(); scheduleRender(); })
       : null;
     resize?.observe(code);
 
@@ -554,9 +637,7 @@
     document.addEventListener("pointerdown", onPointerDownOutside, { capture: true, signal });
 
     // ---- 对外接口 ----------------------------------------------------------
-    state.rowHeight = measureRowHeight();
-    lines.style.height = `${model.lineCount * state.rowHeight}px`;
-    render(true);
+    refreshMetrics();
     code.setAttribute("aria-busy", "false");
     // 行号列宽按全文行数位数度量（`measureCodeViews()` 已按 `data-virtual-lines` 支持）。
     if (typeof global.measureCodeViews === "function") global.measureCodeViews();
@@ -608,19 +689,36 @@
       },
       revealOffset(offset) {
         const index = lineIndexOfOffset(model, offset);
-        const top = index * state.rowHeight;
+        const top = lineTop(index);
         const bottom = top + state.rowHeight;
         const height = code.clientHeight || 1;
         if (top < code.scrollTop) code.scrollTop = top;
         else if (bottom > code.scrollTop + height) code.scrollTop = bottom - height;
         render(true);
+        // 长逻辑行中命中的字符可能位于多屏之后；用实际字符的矩形定位，而非只露出行首。
+        const body = state.rendered.get(index)?.querySelector(".virtual-line-text");
+        if (body) {
+          let remaining = clamp(offset - model.lineStarts[index], 0, lineEndOf(model, index) - model.lineStarts[index]);
+          const walker = document.createTreeWalker(body, NodeFilter.SHOW_TEXT);
+          for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+            if (remaining >= node.length && offset < lineEndOf(model, index)) { remaining -= node.length; continue; }
+            const range = document.createRange();
+            range.setStart(node, remaining);
+            range.setEnd(node, Math.min(node.length, remaining + 1));
+            const rect = range.getBoundingClientRect(), viewport = code.getBoundingClientRect();
+            if (rect.top < viewport.top) code.scrollTop += rect.top - viewport.top;
+            else if (rect.bottom > viewport.bottom) code.scrollTop += rect.bottom - viewport.bottom;
+            break;
+          }
+          render(true);
+        }
         return index;
       },
       revealLine(line, opts) {
         const index = Number(line) - 1;
         if (!Number.isInteger(index) || index < 0 || index >= model.lineCount) return false;
         state.activeLine = opts && opts.active === false ? state.activeLine : index;
-        const top = index * state.rowHeight;
+        const top = lineTop(index);
         const height = code.clientHeight || 1;
         const center = !opts || opts.center !== false;
         code.scrollTop = center
@@ -628,6 +726,10 @@
           : Math.min(top, Math.max(0, code.scrollTop));
         code.setAttribute("aria-activedescendant", `virtual-line-${index + 1}`);
         render(true);
+        if (center) {
+          code.scrollTop = Math.max(0, lineTop(index) - (height - state.rowHeight) / 2);
+          render(true);
+        }
         return true;
       },
       lineText(index) {

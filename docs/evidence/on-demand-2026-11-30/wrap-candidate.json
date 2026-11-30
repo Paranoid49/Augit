@@ -1,0 +1,44 @@
+{
+  "executable": "D:\\github\\Augit\\artifacts\\release-1.0.0-local-verify\\portable\\Augit\\Augit.exe",
+  "root": "C:\\Users\\wl024\\AppData\\Local\\Temp\\Augit-wrap-demand-ZRU2zs",
+  "platform": "10.0.26200",
+  "samples": [
+    {
+      "ms": 1999.199999999255,
+      "rows": 18,
+      "wrap": true,
+      "virtual": true
+    },
+    {
+      "ms": 1449,
+      "rows": 25,
+      "wrap": true,
+      "virtual": true
+    },
+    {
+      "ms": 1490,
+      "rows": 25,
+      "wrap": true,
+      "virtual": true
+    }
+  ],
+  "limitation": "真实文件及WebView2；完成时间为DOM加双动画帧，不等同桌面像素。",
+  "hashes": {
+    "src/live-data.js": "496be725705172ebd9bee744f7410c80d19377921696cc012cfa05333d977df2",
+    "src/mockup.js": "664942ad4ca9196e299621701b3f82a90ecdb83cd35275b0926e64e603c3ef62",
+    "src/mockup.css": "543f4633d6981f9da557673d1e3722f9620d9ba2f00d718ccd0feec8f5643137",
+    "src/large-text-view.js": "df945913922b82734cd774b9b300d40e8a783ae5175a162acd581e11d548d032"
+  },
+  "fileBytes": 10548893,
+  "port": 53684,
+  "pid": 16232,
+  "behavior": {
+    "text": "79999line 79999 中文 test abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh abcdefgh ",
+    "visible": true,
+    "copy": true
+  },
+  "errors": [],
+  "exitCode": 0,
+  "survivors": [],
+  "temporaryRemoved": true
+}

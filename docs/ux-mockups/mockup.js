@@ -3248,12 +3248,8 @@ function scheduleDeferredPreview(text) {
     deferredPreviews.delete(id);
     if (typeof deferredText !== "string") return;
     code.removeAttribute("data-deferred-preview");
-    const wrapOn = !!(window.__augitLive && window.__augitLive.displayOptions
-      && window.__augitLive.displayOptions.wrap);
-    // 大文件预览改用全文逻辑层 + 视觉窗口层：只建可视区行节点，选择/复制/查找/跳转
-    // 都走全文偏移。模块缺席（视觉稿页面）或用户已启用软换行时，退回逐帧分块构建：
-    // 软换行下行高不再统一，窗口层按统一行高定位会错位。
-    if (!wrapOn && window.__augitLargeTextView && typeof window.__augitLargeTextView.mount === "function") {
+    // 大文件正文只建可见逻辑行；软换行由窗口层按实际行高校正。
+    if (window.__augitLargeTextView && typeof window.__augitLargeTextView.mount === "function") {
       window.__augitLargeTextView.mount(code, deferredText);
       code.setAttribute("aria-busy", "false");
       code.dispatchEvent(new CustomEvent("document-content-changed", {
@@ -3262,8 +3258,6 @@ function scheduleDeferredPreview(text) {
       }));
       return;
     }
-    // 换行状态下先用既有分块路径保证语义；关掉换行时据此恢复窗口层。
-    if (wrapOn) code.dataset.virtualWrap = "1";
     const lines = deferredText.replace(/\r\n?/g, "\n").split("\n");
     let offset = 0;
     const appendChunk = () => {
@@ -3289,36 +3283,9 @@ function scheduleDeferredPreview(text) {
   return id;
 }
 
-/**
- * 大文件预览的软换行开关：虚拟窗口按统一行高定位，无法表达换行后的可变行高。
- * 打开换行时退回完整行构建（语义与普通文档一致，代价是重新建立全部行节点）；
- * 关闭后若当前文档仍是大文件只读预览，重新挂回全文窗口层。
- */
-window.__augitApplyLargeTextWrap = function (view, wrap) {
-  if (!view || !view.classList || !view.classList.contains("code-view")) return;
-  const controller = view.__augitVirtual;
-  if (wrap && controller) {
-    const text = controller.text;
-    controller.destroy();
-    view.innerHTML = liveLineViews(text);
-    view.dataset.virtualWrap = "1";
-    view.setAttribute("aria-busy", "false");
-    if (typeof measureCodeViews === "function") measureCodeViews();
-    return;
-  }
-  if (!wrap && view.dataset.virtualWrap === "1") {
-    delete view.dataset.virtualWrap;
-    const document_ = liveDocument();
-    if (!document_ || typeof document_.text !== "string" || document_.text.length <= 200000
-      || !window.__augitLargeTextView || typeof window.__augitLargeTextView.mount !== "function") return;
-    view.replaceChildren();
-    window.__augitLargeTextView.mount(view, document_.text);
-    if (typeof measureCodeViews === "function") measureCodeViews();
-    view.dispatchEvent(new CustomEvent("document-content-changed", {
-      bubbles: true,
-      detail: { preserveMatch: true, virtualText: true },
-    }));
-  }
+// 切换软换行只重建高度索引，复用正文模型、全文选择和查找结果。
+window.__augitApplyLargeTextWrap = function (view) {
+  view?.__augitVirtual?.refreshMetrics();
 };
 
 function liveTextDocument(find) {

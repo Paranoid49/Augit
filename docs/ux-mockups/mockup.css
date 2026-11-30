@@ -1156,7 +1156,7 @@ body[data-theme="dark"] .file-type-css { color: #548af7; }
 
 .code-view[data-large-preview="1"] .code-line,
 .code-view[data-large-text="1"] .code-line {
-  /* 大文件预览/超大普通文本：模块缺席或软换行回退时，跳过离屏行的布局/绘制；
+  /* 大文件预览/超大普通文本：模块缺席时，跳过离屏行的布局/绘制；
      窗口层挂载后由下方 [data-virtual-lines] 规则覆盖为 visible。 */
   content-visibility: auto;
   contain-intrinsic-size: auto var(--code-line-height, 22px);
@@ -1165,7 +1165,7 @@ body[data-theme="dark"] .file-type-css { color: #548af7; }
 /* 大文件只读预览的全文逻辑层 + 视觉窗口层（web/src/large-text-view.js）。
    滚动高度由 `.virtual-code-lines` 的全文行数占位承担，窗口里只保留可视行；
    横向范围仍由绝对定位行的 max-content 宽度撑开，行号继续 sticky 在左侧。 */
-.code-view[data-virtual-lines] { user-select: none; }
+.code-view[data-virtual-lines] { user-select: none; overflow-anchor: none; }
 .code-view[data-virtual-lines] .virtual-code-lines {
   position: relative;
   width: max-content;
@@ -1179,8 +1179,15 @@ body[data-theme="dark"] .file-type-css { color: #548af7; }
   grid-template-columns: var(--code-gutter-width, 51px) auto;
   content-visibility: visible;
   contain-intrinsic-size: none;
-  /* 虚拟窗口按统一行高定位；软换行在启用时退回完整行构建（见 large-text-view.js）。 */
+  /* 普通窗口为固定行高；下方软换行规则保持既有正文排版。 */
   white-space: pre;
+}
+.code-view.wrap[data-virtual-lines] .virtual-code-lines { width: 100%; }
+.code-view.wrap[data-virtual-lines] .code-line {
+  width: 100%;
+  grid-template-columns: var(--code-gutter-width, 51px) minmax(0, 1fr);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 .code-view[data-virtual-lines] .virtual-selection {
   background: var(--augit-selection-bg, #a6d2ff);
