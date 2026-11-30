@@ -172,4 +172,5 @@ async function main() {
   }
 }
 
-main().catch(error => { console.error(error); process.exitCode = 1; });
+module.exports = { processTree, survivingProcesses };
+if (require.main === module) main().catch(error => { console.error(error); process.exitCode = 1; });

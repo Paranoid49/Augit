@@ -1,74 +1,119 @@
-// 执行真实变化处理函数：数据未变不能重画整个背景，真实变化仍须及时显示。
-const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm');
-const source=fs.readFileSync('web/src/live-data.js','utf8');
-function declaration(start,end){const offset=source.indexOf(start);return source.slice(offset,source.indexOf(end,offset));}
-function harness(options={}){
- const calls={regions:[],details:0,status:0,tree:0,document:0,background:0,diff:0,closed:[]};
- const live={root:'D:/repo',status:{branch:'main',files:[]},history:{commits:[]},tree:[{path:'file.txt'}],tabs:[],...options.live};
- const context={window:{__augitLive:live},documentToken:0,selectedHistoryCommit:()=>null,
-  loadStatus:async()=>{calls.status++;if(options.status)live.status=options.status;if(options.recover)live.statusError=null;if(options.duringStatus)options.duringStatus(live,context);},
-  loadHistory:async()=>{},
-  reloadChangedBackgroundDocument:async()=>{calls.background++;return options.backgroundBecameActive===true;},
-  loadDiff:async()=>{calls.diff++;},openDocument:async(path,readOptions)=>{calls.document++;assert.equal(readOptions.deferRender,true);return options.documentChanged;},closeTab:id=>{calls.closed.push(id);},
-  refreshLoadedDirectories:async()=>{calls.tree++;if(options.tree)live.tree=options.tree;},
-  refreshStatusRegions:(...regions)=>calls.regions.push(regions),refreshCommitDetails:()=>{calls.details++;}};
- vm.createContext(context);
- vm.runInContext(declaration('function buildSnapshot(status, history)', '/** 当前已应用快照')+declaration('async function applyWorkspaceChanges(changes)', '/**'+String.fromCharCode(10)+' * 稳定快照'),context);
- return{calls,run:(files=['D:/repo/obj/build'],gitMetadata=false)=>context.applyWorkspaceChanges({files,gitMetadata})};
+// 执行真实队列、文件刷新与区域选择，分别控制磁盘、状态和历史响应。
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const vm = require('node:vm');
+const source = fs.readFileSync('web/src/live-data.js', 'utf8');
+const part = (start, end) => source.slice(source.indexOf(start), source.indexOf(end, source.indexOf(start)));
+const tick = () => new Promise(resolve => setImmediate(resolve));
+function gate() { let resolve; const promise = new Promise(done => { resolve = done; }); return { promise, resolve }; }
+function harness(options = {}) {
+  const original = { path: 'file.txt', kind: 'Text', status: 'TextReady', editor: 'text', text: '旧内容' };
+  const tab = { id: 'file', path: 'file.txt', kind: 'document', document: original, preview: true };
+  const live = { root: 'D:/repo', status: { branch: 'main', files: [] }, history: { commits: [] },
+    tree: [{ path: 'file.txt' }], tabs: [tab], document: original, activeTabId: 'file', ...options.live };
+  const calls = { regions: [], status: 0, history: 0, references: 0, tree: 0, files: [], diff: 0, closed: [], errors: 0 };
+  const context = { window: { __augitLive: live }, queueMicrotask, selectedHistoryCommit: () => null,
+    loadStatus: async () => { calls.status++; await options.statusGate?.promise;
+      if (options.status) live.status = options.status; if (options.recover) live.statusError = null; return live.status; },
+    loadHistory: async () => { calls.history++; await options.historyGate?.promise; if (options.history) live.history = options.history; },
+    loadReferences: async opts => { calls.references++; assert.equal(opts.refreshEditor, false); await options.refsGate?.promise; },
+    fetchDocument: async path => { calls.files.push(path); await options.fileGate?.promise;
+      if (options.failFile) throw Error('读取失败'); return { ...original, path, text: options.text ?? '新内容', ...options.payload }; },
+    toLiveDocument: payload => payload, clearReportedError: () => {}, notifyErrorOnce: () => calls.errors++, describeFailure: x => x,
+    syncActiveTab: () => { live.document = live.tabs.find(item => item.id === live.activeTabId)?.document; },
+    closeTab: id => { calls.closed.push(id); live.tabs = live.tabs.filter(item => item.id !== id); },
+    loadDiff: async (path, opts) => { calls.diff++; calls.diffOptions = opts; await options.diffGate?.promise;
+      if (options.dropDiff) return null; return live.diff = { path, text: '新差异' }; },
+    refreshLoadedDirectories: async () => { calls.tree++; await options.treeGate?.promise; if (options.tree) live.tree = options.tree; },
+    refreshStatusRegions: (...regions) => calls.regions.push(regions), refreshCommitDetails: async () => {},
+  };
+  vm.createContext(context);
+  vm.runInContext(fs.readFileSync('web/src/refresh-queue.js', 'utf8').replace('export function', 'function')
+    + part('function buildSnapshot(status, history)', '/** 当前已应用快照')
+    + part('// 三类 Git 数据分别串行刷新', 'let workspaceChangesRunning')
+    + part('async function reloadChangedBackgroundDocument(', '/**\n * 稳定快照'), context);
+  return { live, tab, original, calls, context,
+    run: (files = ['D:/repo/file.txt'], gitMetadata = false) => context.applyWorkspaceChanges({ files, gitMetadata }) };
 }
-test('无关文件通知仍读取状态和目录，数据相同时不重画背景',async()=>{
- const h=harness();await h.run();assert.equal(h.calls.status,1);assert.equal(h.calls.tree,1);assert.deepEqual(h.calls.regions,[]);assert.equal(h.calls.details,0);
+
+test('无关文件仍查状态和目录，同值不重绘正文或其它区域', async () => {
+  const h = harness(); await h.run(['D:/repo/other.txt']); await tick();
+  assert.equal(h.calls.status, 1); assert.equal(h.calls.tree, 1); assert.deepEqual(h.calls.files, []); assert.deepEqual(h.calls.regions, []);
 });
-test('当前正文同值仍读状态和目录，但不要求重绘正文',async()=>{
- const h=harness({live:{document:{path:'file.txt'}},documentChanged:false});await h.run(['D:/repo/file.txt']);
- assert.equal(h.calls.document,1);assert.equal(h.calls.status,1);assert.equal(h.calls.tree,1);assert.deepEqual(h.calls.regions,[]);
+test('同值纯文本仍读磁盘，但不替换模型或重绘', async () => {
+  const h = harness({ text: '旧内容' }); await h.run(); await tick();
+  assert.equal(h.calls.files.length, 1); assert.equal(h.tab.document, h.original); assert.deepEqual(h.calls.regions, []);
 });
-test('新增目录只更新项目树，不重建Git历史和标题栏',async()=>{
- const h=harness({tree:[{path:'file.txt'},{path:'new.txt'}]});await h.run();assert.deepEqual(h.calls.regions,[['side']]);assert.equal(h.calls.details,0);
+test('新增目录只刷新侧栏', async () => {
+  const h = harness({ tree: [{ path: 'file.txt' }, { path: 'new.txt' }] }); await h.run(['D:/repo/new.txt']); await tick();
+  assert.deepEqual(h.calls.regions, [['side']]);
 });
-test('状态真正变化仍更新改动列表、标题和Git区域',async()=>{
- const h=harness({status:{branch:'main',files:[{path:'new.txt',kind:'Added',group:'Unversioned'}]}});await h.run();assert.ok(h.calls.regions[0].includes('bottomTool'));assert.equal(h.calls.details,1);
+for (const recover of [false, true]) test('状态变化或错误恢复更新列表但不重绘正文 ' + recover, async () => {
+  const h = harness(recover ? { live: { statusError: '失败' }, recover: true }
+    : { status: { branch: 'other', files: [] } });
+  await h.run(['D:/repo/other.txt']); await tick();
+  assert.ok(h.calls.regions.some(regions => regions.includes('statusbar')));
+  assert.ok(h.calls.regions.every(regions => !regions.includes('editorContent')));
 });
-test('状态相同但错误恢复仍移除过期提示',async()=>{
- const h=harness({live:{statusError:'失败'},recover:true});await h.run();assert.ok(h.calls.regions[0].includes('statusbar'));
+test('当前文件与元数据同批只登记一次状态读取，三路查询都执行', async () => {
+  const h = harness(); await h.run(undefined, true); await tick();
+  assert.equal(h.calls.status, 1); assert.equal(h.calls.history, 1); assert.equal(h.calls.references, 1);
+  assert.equal(h.live.document.text, '新内容'); assert.equal(h.tab.preview, true);
 });
-for(const kind of ['document','diff'])test('当前'+kind+'内容变化不能被相同Git状态吞掉',async()=>{
- const h=harness({live:{[kind]:{path:'file.txt'}}});await h.run(['D:/repo/file.txt']);assert.equal(h.calls[kind],1);assert.ok(h.calls.regions[0].includes('editorContent'));assert.equal(h.calls.details,0);
+test('扣住全部 Git 响应和目录枚举时正文仍先显示', async () => {
+  const held = gate(); const h = harness({ statusGate: held, historyGate: held, refsGate: held, treeGate: held });
+  const pending = h.run(undefined, true); await tick();
+  assert.equal(h.live.document.text, '新内容'); assert.ok(h.calls.regions[0].includes('editorContent'));
+  held.resolve(); await pending;
 });
-test('Git元数据批次仍走原有完整状态刷新',async()=>{
- const h=harness();await h.run([],true);assert.ok(h.calls.regions[0].includes('bottomTool'));
+test('慢 Git 期间连续文件变化继续处理，Git 在途通知只补读一次', async () => {
+  const held = gate(); const options = { statusGate: held, historyGate: held, refsGate: held };
+  const h = harness(options); await h.run(undefined, true); options.text = '第二版'; await h.run(undefined, true);
+  options.text = '第三版'; await h.run(undefined, true); await tick();
+  assert.equal(h.live.document.text, '第三版'); assert.equal(h.calls.status, 1); assert.equal(h.calls.history, 1);
+  held.resolve(); await tick();
+  assert.equal(h.calls.status, 2); assert.equal(h.calls.history, 2); assert.equal(h.calls.references, 2);
 });
-for(const gitMetadata of [false,true])test('当前文件与Git元数据同批只读取一次最新状态 '+gitMetadata,async()=>{
- const h=harness({live:{document:{path:'file.txt'}}});await h.run(['D:/repo/file.txt'],gitMetadata);
- assert.equal(h.calls.status,1);assert.equal(h.calls.document,1);assert.equal(h.calls.tree,1);
+test('当前 Diff 不等待其它 Git 查询，保留比较上下文', async () => {
+  const held = gate(); const h = harness({ statusGate: held, historyGate: held, refsGate: held,
+    live: { editor: 'diff', document: null, diff: { path: 'other.txt' }, diffParts: { revision: 'base', commit: 'abc' } } });
+  await h.run(['D:/repo/other.txt'], true); await tick();
+  assert.equal(h.calls.diff, 1); assert.equal(h.live.diff.text, '新差异'); assert.equal(h.calls.diffOptions.revision, 'base');
+  assert.ok(h.calls.regions.some(regions => regions.includes('editorContent'))); held.resolve(); await tick();
 });
-test('当前文件删除判断仍使用本批最新状态',async()=>{
- const h=harness({live:{document:{path:'file.txt'},tabs:[{id:'document-1',kind:'document',path:'file.txt'}]},status:{branch:'main',files:[{path:'file.txt',kind:'Deleted'}]}});
- await h.run(['D:/repo/file.txt'],true);assert.equal(h.calls.status,1);assert.equal(h.calls.document,0);assert.deepEqual(h.calls.closed,['document-1']);
+test('不相关路径和仅元数据变化不请求 Diff', async () => {
+  const h = harness({ live: { diff: { path: 'diff.txt' } } }); await h.run(['D:/repo/other.txt'], true); await tick();
+  assert.equal(h.calls.diff, 0); assert.ok(h.calls.regions.every(regions => !regions.includes('editorContent')));
 });
-test('状态读取仅在本批复用，连续真实变化不能跨批缓存',async()=>{
- const h=harness({live:{document:{path:'file.txt'}}});await h.run(['D:/repo/file.txt']);await h.run(['D:/repo/file.txt']);
- assert.equal(h.calls.status,2);assert.equal(h.calls.document,2);
+for (const failFile of [false, true]) test('缺失或失败后依据新状态关闭已删除文件 ' + failFile, async () => {
+  const held = gate(); const h = harness({ statusGate: held, failFile, payload: { status: 'Missing' },
+    status: { files: [{ path: 'file.txt', kind: 'Deleted' }] } });
+  const pending = h.run(); await tick(); assert.deepEqual(h.calls.closed, []);
+  held.resolve(); await pending; assert.deepEqual(h.calls.closed, ['file']);
 });
-for(const mode of ['切换到其他正文','新文件读取在途','当前标签关闭'])test('等待状态时'+mode+'不能启动旧正文读取',async()=>{
- const h=harness({live:{document:{path:'file.txt'}},duringStatus:(live,context)=>{
-  if(mode==='切换到其他正文')live.document={path:'other.txt'};
-  if(mode==='新文件读取在途'){context.documentToken++;live.pendingDocument='other.txt';}
-  if(mode==='当前标签关闭')live.document=null;
- }});
- await h.run(['D:/repo/file.txt']);assert.equal(h.calls.document,0);assert.equal(h.calls.status,1);assert.equal(h.calls.tree,1);
- assert.equal(h.calls.background,1);
- assert.ok(h.calls.regions.every(regions=>!regions.includes('editorContent')));
+for (const mode of ['切换', '关闭', '新读取', '更换工作区']) test('文件读取期间' + mode + '不抢占前台', async () => {
+  const held = gate(); const h = harness({ fileGate: held }); const pending = h.run(); await tick();
+  if (mode === '切换') { h.live.activeTabId = 'other'; h.live.document = { path: 'other.txt' }; }
+  if (mode === '关闭') h.live.tabs = [];
+  if (mode === '新读取') h.live.pendingDocument = 'other.txt';
+  if (mode === '更换工作区') h.context.window.__augitLive = {};
+  held.resolve(); await pending; assert.ok(h.calls.regions.every(regions => !regions.includes('editorContent')));
+  if (mode === '切换' || mode === '新读取') assert.equal(h.tab.document.text, '新内容');
+  else assert.equal(h.tab.document.text, '旧内容');
 });
-test('后台读取期间切回原标签仍渲染新内容',async()=>{
- const h=harness({live:{document:{path:'file.txt'}},duringStatus:live=>live.document={path:'other.txt'},backgroundBecameActive:true});
- await h.run(['D:/repo/file.txt']);assert.equal(h.calls.background,1);assert.ok(h.calls.regions[0].includes('editorContent'));
+test('等待删除状态期间标签关闭后，不重复关闭或复活标签', async () => {
+  const held = gate(); const h = harness({ statusGate: held, payload: { status: 'Missing' }, status: { files: [{ path: 'file.txt', kind: 'Deleted' }] } });
+  const pending = h.run(); await tick(); h.live.tabs = []; held.resolve(); await pending;
+  assert.deepEqual(h.calls.closed, []); assert.ok(h.calls.regions.every(regions => !regions.includes('editorContent')));
 });
-test('切换后旧文件已删除仍关闭旧标签而不读取',async()=>{
- const h=harness({live:{document:{path:'file.txt'},tabs:[{id:'old',kind:'document',path:'file.txt'}]},status:{files:[{path:'file.txt',kind:'Deleted'}]},duringStatus:live=>live.document={path:'other.txt'}});
- await h.run(['D:/repo/file.txt']);assert.deepEqual(h.calls.closed,['old']);assert.equal(h.calls.document,0);assert.equal(h.calls.background,0);
-});
-test('批次开始前已有新文件读取也不能被旧正文刷新抢占',async()=>{
- const h=harness({live:{document:{path:'file.txt'},pendingDocument:'other.txt'}});
- await h.run(['D:/repo/file.txt']);assert.equal(h.calls.document,0);assert.equal(h.calls.background,1);
+
+for (const mode of ['后台比较', '切换标签', '无差异']) test('Diff 刷新前台保护：' + mode, async () => {
+  const held = gate();
+  const h = harness({ diffGate: held, dropDiff: mode === '无差异',
+    live: { editor: mode === '后台比较' ? 'text' : 'diff', diff: { path: 'diff.txt' } } });
+  const pending = h.run(['D:/repo/diff.txt']); await tick();
+  if (mode === '切换标签') { h.live.activeTabId = 'new'; h.live.editor = 'text'; }
+  held.resolve(); await pending;
+  assert.equal(h.calls.regions.some(regions => regions.includes('editorContent')), mode === '无差异');
 });

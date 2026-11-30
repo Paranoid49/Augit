@@ -10,7 +10,7 @@
 | --- | --- |
 | 终端资源按需加载、空闲读取退避 | 第一批完成，见下文 |
 | 设置页精简与预热 | 待实施 |
-| 当前 Diff/文件刷新与 Git 查询解耦 | 待实施 |
+| 当前 Diff/文件刷新与 Git 查询解耦 | 第二批完成，见下文 |
 | 大文件软换行可见行渲染 | 待实施 |
 | 便携版启动阶段与首帧波动 | 待分析；CDP 就绪不等同屏幕首帧 |
 
@@ -74,3 +74,32 @@ if (-not $testProcess.HasExited) { [void]$testProcess.CloseMainWindow(); [void]$
 ```
 
 真实测量使用独立 settings/profile；上面的手动示例使用默认配置，通常会激活已有同工作区实例，应优先使用审计命令复验。有效 JSON 是持久证据，失败日志不是有效基准。
+
+## 第二批：文件与 Diff 刷新解耦
+
+状态、历史和引用各自使用单飞串行队列；在途变化合并为下一次查询。文件批次仍串行读取磁盘，但不等待无关 Git 查询。当前正文先应用，再处理后台标签和已加载目录；同值纯文本不替换模型。当前文件确实缺失或读取失败时才等待本批状态判定删除。保留标签身份、关闭及新读取保护；Diff 保留完整比较上下文，后台比较不重绘前台正文，旧工作区及过期请求应答丢弃。刷新诊断的 applied 阶段现在表示正文区域应用，不表示所有 Git 列表均完成。
+
+真实外壳对照使用同一个既有正式 exe、独立小仓库和 profile，基线为 e2742b7 的 live-data.js，其余网页一致。观察的是写文件到 DOM 出现新文本，不是桌面像素首帧。两份原始 JSON 为 refresh-baseline.json、refresh-candidate.json。
+
+| 场景 | 基线三次 ms | 候选三次 ms |
+| --- | --- | --- |
+| 正常查询 | 168.2 / 130.7 / 128.7 | 104.0 / 73.7 / 69.0 |
+| 对 Git 只读请求人为延迟 1500ms | 1689.2 / 1653.0 / 1715.0 | 36.4 / 52.4 / 44.8 |
+
+正常中位 130.7→73.7ms；人为延迟证明正文不再依赖 Git 返回。后者并发负载也不同，不解释为慢 Git 能加速产品。真实测量覆盖普通文件；Diff 覆盖浏览器受控场景。两轮 PID 22476/26396、端口 59035/49874，退出码 0、残留为空、临时目录已删除。测量后补充 Diff 生命周期和前台保护，最终代码由定向自动化覆盖，尚待最终新包实机验收。
+
+最终 8 个 Node 文件 55/55（312ms），浏览器刷新模块 12 项（8.34s）通过。扩展验证中原有 diff-first-hunk.test.cjs 的“连接尖端位于块顶部”失败；本批未修改其测试或 mockup.js，在内存执行 e2742b7 的函数同样得到 50% 而非期望 0%，确认属于既有差异。未改视觉迁就测试，不宣称全部相关测试通过。
+
+本批四文件 MD5 仅 live-data 由 28CD554CB0306F50AB2A07C2AD60A986 变为 91133223D4F799BF849F0E165612A0E4，其余及共享资产两侧哈希与第一批相同。无新增依赖。Windows 10、完整模态像素连续帧、全仓库压力和最终发布包均未在本批验证。
+
+早期测量曾因 CDP 页面尚未导航而失败，数据作废；脚本已等待页面并正确识别 signalCode。一个临时目录 C:\Users\wl024\AppData\Local\Temp\Augit-refresh-perf-2UN2Lk 未能清理：两次精确路径删除均被自动审批以“blocked by policy”拒绝，未绕过。其测试进程已退出；用户原有 Augit PID 12008 不属于本任务，仍保留。不能宣称本任务零临时残留。
+
+复验命令（$pw 沿用第一批定义；脚本 finally 关闭本次启动的浏览器、服务器和应用）：
+
+```powershell
+node --test tools/audit/refresh-queue.test.cjs tools/audit/background-document-refresh.test.cjs tools/audit/workspace-change-delivery.test.cjs tools/audit/workspace-change-render.test.cjs tools/audit/document-batch-render.test.cjs tools/audit/document-stale-failure.test.cjs tools/audit/diff-initial-loading.test.cjs tools/audit/diff-request-lifetime.test.cjs
+node tools/audit/live-shell.spec.cjs $pw --refresh-performance-only
+node tools/audit/measure-refresh-decoupling.cjs $pw 'D:/github/Augit/artifacts/release-1.0.0-local-verify/portable/Augit/Augit.exe' 'artifacts/on-demand-2026-11-30/refresh-recheck.json' 'D:/github/Augit/web'
+```
+
+正常停止通过 window/close；手动停止方式见第一批保留进程对象的命令，禁止按名称结束用户实例。

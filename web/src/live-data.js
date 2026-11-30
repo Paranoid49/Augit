@@ -11,6 +11,7 @@ import { compactDialogFocusOrder, nextCompactDialogFocus } from "./compact-dialo
 import { terminalCellWidth, terminalCellHeight } from "./terminal-geometry.js";
 import { loadTerminalAssets } from "./terminal-loader.js";
 import { createTerminalPoller } from "./terminal-poller.js";
+import { createRefreshQueue } from "./refresh-queue.js";
 import { renderMarkdown } from "./markdown.js";
 import { uiMessage } from "./ui-text.js";
 import { snapshotDepthForMutation } from "./native-modal-state.js";
@@ -209,8 +210,10 @@ async function fetchDocument(path) {
 /** Git 状态明显慢于目录列举，因此在界面出现后再补，不阻塞首屏。 */
 async function loadStatus() {
   const started = performance.now();
+  const liveAtStart = window.__augitLive;
   try {
     const status = await invoke("git/status", {}, 30000);
+    if (liveAtStart && window.__augitLive !== liveAtStart) return null;
     window.__augitMarks = Object.assign(window.__augitMarks || {}, {
       status: Math.round(performance.now() - started),
     });
@@ -249,6 +252,7 @@ async function loadStatus() {
     applyStatus();
     return status;
   } catch (error) {
+    if (liveAtStart && window.__augitLive !== liveAtStart) return null;
     window.__augitMarks = Object.assign(window.__augitMarks || {}, {
       statusError: Math.round(performance.now() - started),
     });
@@ -346,6 +350,7 @@ function historyFilterActive(filter) {
  * 读取 Git 历史。与状态一样在首屏之后补取，不阻塞界面出现。
  */
 async function loadHistory() {
+  const liveAtStart = window.__augitLive;
   try {
     // `git/status`／历史在 `loadDocument()` **之前**就发出，因此这里不能一开始就捕获 `live`：
     // 响应回来时 `window.__augitLive` 往往才刚建立（第 218 轮实测：早捕获会让页码/`hasNextPage` 写不进状态）。
@@ -354,7 +359,7 @@ async function loadHistory() {
     // 不能把旧上下文的页追加到新列表上（规格 §7.8「旧页结果即使晚到也不能覆盖当前列表」）。
     const token = ++historyRequestToken;
     const history = await invoke("git/history", historyFilterParams(filter), 60000);
-    if (token !== historyRequestToken) return null;
+    if (token !== historyRequestToken || (liveAtStart && window.__augitLive !== liveAtStart)) return null;
     if (!history || !history.available || !history.isRepository || !history.commits) {
       return null;
     }
@@ -1001,7 +1006,8 @@ document.addEventListener("keydown", (event) => {
 }, true);
 
 /** 读取远端、分支标签、Stash 与 Worktree，供管理窗口使用。 */
-async function loadReferences() {
+async function loadReferences({ refreshEditor = true } = {}) {
+  const liveAtStart = window.__augitLive;
   try {
     const [remotes, references, stashes, worktrees] = await Promise.all([
       invoke("git/remotes", {}, 30000).catch(() => null),
@@ -1010,6 +1016,7 @@ async function loadReferences() {
       invoke("git/worktrees", {}, 30000).catch(() => null),
     ]);
     const live = window.__augitLive;
+    if (liveAtStart && live !== liveAtStart) return;
     let changed = false;
     if (live) {
       if (remotes && remotes.available) { live.remotes = remotes; changed = true; }
@@ -1021,7 +1028,7 @@ async function loadReferences() {
     // 管理窗口依赖这些数据，因此到达后补一次重绘；重绘会清空提交详情区，需要重新补齐。
     if (changed && typeof window.__augitRender === "function") {
       void loadUnpushed();
-      refresh("side", "editorContent", "statusbar", "bottomTool", "overlay", "titlebar");
+      refresh("side", ...(refreshEditor ? ["editorContent"] : []), "statusbar", "bottomTool", "overlay", "titlebar");
       reattachTerminal();
       bindSettingsSave();
       if (window.__augitLive && window.__augitLive.search) bindSearchOverlay(window.__augitLive.search.kind);
@@ -2412,7 +2419,7 @@ async function loadDiff(path, options = {}) {
       }, 30000);
       const live = window.__augitLive;
       // 只有最新一次请求可以写回界面状态（每个请求带递增版本号，旧结果必须丢弃）。
-      if (token === diffToken && live) {
+      if (token === diffToken && live && live === live0) {
         // 差异必须带 path，否则详情区与标签会渲染出 undefined。
         const validDiff = diff && diff.available
           && typeof diff.path === "string" && diff.path.length > 0
@@ -2435,7 +2442,7 @@ async function loadDiff(path, options = {}) {
       }
 
       window.__augitDiffReady = true;
-      return live && live.diff && live.diff.path === path ? live.diff : null;
+      return token === diffToken && live === live0 && live && live.diff && live.diff.path === path ? live.diff : null;
     } catch (error) {
       if (token === diffToken) {
         window.__augitError = "load-diff:" + String(error && error.message || error);
@@ -3953,13 +3960,38 @@ function clearReportedError(key) {
   reportedErrors.delete(key);
 }
 
+// 三类 Git 数据分别串行刷新；文件批次只登记失效，不等待无关查询。
+const refreshChangedStatus = createRefreshQueue(async live => {
+  if (window.__augitLive !== live) return null;
+  const before = JSON.stringify([buildSnapshot(live.status, null), live.statusError]);
+  const result = await loadStatus();
+  if (window.__augitLive !== live) return null;
+  if (before !== JSON.stringify([buildSnapshot(live.status, null), live.statusError])) {
+    refreshStatusRegions("side", "statusbar", "bottomTool", "titlebar");
+    void refreshCommitDetails();
+  }
+  return result;
+});
+const refreshChangedHistory = createRefreshQueue(async live => {
+  if (window.__augitLive !== live) return;
+  const before = JSON.stringify(live.history);
+  await loadHistory();
+  if (window.__augitLive === live && before !== JSON.stringify(live.history)) {
+    refreshStatusRegions("bottomTool");
+    void refreshCommitDetails();
+  }
+});
+const refreshChangedReferences = createRefreshQueue(async live => {
+  if (window.__augitLive === live) await loadReferences({ refreshEditor: false });
+});
+
 let workspaceChangesRunning = false;
 let workspaceChangesPending = false;
 
 async function drainWorkspaceChanges() {
   const live = window.__augitLive;
   if (!live) return;
-  // 宿主读取会取走整个批次；必须连同界面应用串行，避免旧查询晚到覆盖新状态。
+  // 文件读取与应用仍然串行；Git 的独立队列不阻塞下一批文件通知。
   // 在途推送只登记再次读取，不按路径去重，也不把事件载荷当最新磁盘事实。
   workspaceChangesPending = true;
   if (workspaceChangesRunning) return;
@@ -4016,7 +4048,7 @@ function startWorkspaceChangePolling() {
 }
 
 /** 后台重读只更新仍存在的原标签，不推进前台读取代次或改写加载提示。 */
-async function reloadChangedBackgroundDocument(live, path) {
+async function reloadChangedBackgroundDocument(live, path, { readStatus = null } = {}) {
   const tab = live.tabs?.find(item => item.kind === 'document' && item.path === path);
   if (!tab || live.pendingDocument === path) return false;
   const previous = tab.document;
@@ -4026,13 +4058,37 @@ async function reloadChangedBackgroundDocument(live, path) {
     const payload = await fetchDocument(path);
     if (!stillCurrent()) return false;
     if (!payload || payload.path !== path) throw new Error('Invalid document response: path mismatch.');
+    // 成功读取的正文不等待 Git。只有当前文件确实缺失时，沿用最新状态的删除判定。
+    if (payload.status === 'Missing' && readStatus) {
+      await readStatus();
+      if (!stillCurrent()) return false;
+      if (live.status?.files?.some(file => file.path === path && file.kind === 'Deleted')) {
+        closeTab(tab.id);
+        return true;
+      }
+    }
     const model = toLiveDocument(payload);
+    if (previous?.kind === 'Text' && previous.status === 'TextReady'
+      && Object.keys(model).every(key => key === 'jsonError'
+        ? model[key]?.line === previous[key]?.line && model[key]?.column === previous[key]?.column
+        : model[key] === previous[key])) {
+      clearReportedError('background-document:' + path);
+      return false;
+    }
     tab.document = model; tab.editor = model.editor; tab.title = model.name || path;
     clearReportedError('background-document:' + path);
     if (live.activeTabId !== tab.id || live.pendingDocument) return false;
     syncActiveTab();
     return true;
   } catch (error) {
+    if (readStatus && stillCurrent()) {
+      await readStatus();
+      if (!stillCurrent()) return false;
+      if (live.status?.files?.some(file => file.path === path && file.kind === 'Deleted')) {
+        closeTab(tab.id);
+        return true;
+      }
+    }
     if (stillCurrent()) notifyErrorOnce('background-document:' + path, 'Cannot Refresh File',
       describeFailure(String(error?.message || error), {unchanged:'The displayed file may be out of date.', next:'Reopen the file to retry.'}));
     return false;
@@ -4043,132 +4099,53 @@ async function reloadChangedBackgroundDocument(live, path) {
 async function applyWorkspaceChanges(changes) {
   const live = window.__augitLive;
   if (!live) return;
-  // 文件通知只是失效提示；读取后的可见数据相同，不能重建背景并触发模态捕获。
-  const statusBefore = JSON.stringify([buildSnapshot(live.status, live.history), live.statusError]);
-  const treeBefore = JSON.stringify(live.tree);
-  const files = changes.files || [];
-  const currentPath = live.document ? live.document.path : null;
-  const documentReadAtStart = documentToken;
-  const diffPath = live.diff ? live.diff.path : null;
-  // 宿主只应传字符串路径；非字符串项直接丢弃，避免一次异常让整轮刷新中断。
-  const toRelative = (absolute) => {
-    if (typeof absolute !== "string" || absolute.length === 0) return null;
-    const root = typeof live.root === "string" ? live.root : "";
+  const files = Array.isArray(changes.files) ? changes.files : [];
+  const currentPath = live.document?.path || null;
+  const diff = live.diff;
+  const toRelative = absolute => {
+    if (typeof absolute !== "string" || !absolute) return null;
     const normalized = absolute.replaceAll("\\", "/");
-    const base = root.replaceAll("\\", "/").replace(/\/+$/, "");
-    return base.length > 0 && normalized.toLowerCase().startsWith(base.toLowerCase() + "/")
-      ? normalized.slice(base.length + 1)
-      : normalized;
+    const base = String(live.root || "").replaceAll("\\", "/").replace(/\/+$/, "");
+    return base && normalized.toLowerCase().startsWith(base.toLowerCase() + "/")
+      ? normalized.slice(base.length + 1) : normalized;
   };
-  const relative = files.map(toRelative).filter((path) => path !== null);
-
-  let touchedCurrent = false;
-  let touchedNothing = false;
-  // 这一批是否**碰到了正文所依赖的东西**（当前文档或当前比较）。只有碰到时才需要替换
-  // editorContent/editorTabs 的节点；否则替换会销毁用户正在看的节点、丢掉焦点与输入上下文
-  // （规格 §125：不改变焦点、滚动和主窗口布局；第 293/294 轮同引擎实测）。
-  let editorTouched = false;
-  // 当前文件的删除判断、Git元数据与列表更新共用本批读取；后续批次仍重新查询磁盘。
-  let statusRead = null;
-  const readBatchStatus = () => statusRead ??= loadStatus().catch(() => null);
-
+  const relative = new Set(files.map(toRelative).filter(Boolean).map(path => path.toLowerCase()));
+  if (!relative.size && !changes.gitMetadata) return;
+  const statusRead = refreshChangedStatus(live).catch(() => null);
   if (changes.gitMetadata) {
-    // Git 元数据变化：状态、历史与引用都可能变，重新读取后局部刷新。
-    // 引用树必须一起重读；只刷 titlebar/status 会让 HEAD 仍停在旧分支（实测外部 checkout 后树里 main 仍标当前）。
-    await Promise.all([
-      readBatchStatus(),
-      loadHistory().catch(() => null),
-      loadReferences().catch(() => null),
-    ]);
-    touchedCurrent = true;
+    void refreshChangedHistory(live).catch(() => null);
+    void refreshChangedReferences(live).catch(() => null);
   }
 
-  if (relative.length > 0) {
-    const hitsCurrent = currentPath !== null && relative.some((path) => path.toLowerCase() === currentPath.toLowerCase());
-    const hitsDiff = diffPath !== null && relative.some((path) => path.toLowerCase() === diffPath.toLowerCase());
-    if (hitsDiff && diffPath) {
-      // 只有当前差异对象本身变化才重新请求差异。
-      await loadDiff(diffPath, { force: true }).catch(() => null);
-      touchedCurrent = true;
-      editorTouched = true;
-    } else if (hitsCurrent) {
-      // 当前查看的普通文件被外部修改或删除。
-      // 先取一次最新状态：判断「是否已删除」必须基于变化后的状态，
-      // 否则拿到的是变化前的列表，永远看不到 Deleted。
-      await readBatchStatus();
-      const path = currentPath;
-      const deleted = live.status && Array.isArray(live.status.files)
-        && live.status.files.some((file) => file.path === path && file.kind === "Deleted");
-      // 状态等待期间用户可能切换、关闭标签或开始另一次读取；旧批次不能递增读取代次抢占新选择。
-      const reloadCurrent = window.__augitLive === live && documentToken === documentReadAtStart
-        && live.document?.path === path && !live.pendingDocument;
-      let backgroundBecameActive = false;
-      let currentDocumentChanged = reloadCurrent;
-      if (deleted) {
-        // 文件已不存在：移除它的标签，而不是留下一个打不开的标签（规格 §5.2）。
-        for (const tab of (live.tabs || []).filter((item) => item.kind === "document" && item.path === path)) {
-          closeTab(tab.id);
-        }
-      } else if (reloadCurrent) {
-        // 仍在：重新读取内容，并保留该标签在标签栏中的位置与当前标签。
-        const index = (live.tabs || []).findIndex((item) => item.kind === "document" && item.path === path);
-        currentDocumentChanged = await openDocument(path, { activate: false, deferRender: true }).catch(() => null) !== false;
-        if (index >= 0 && live.document && live.document.path === path) {
-          const current = live.tabs.find((item) => item.kind === "document" && item.path === path);
-          if (current && live.tabs.indexOf(current) !== index) {
-            live.tabs.splice(live.tabs.indexOf(current), 1);
-            live.tabs.splice(index, 0, current);
-          }
-        }
-      } else {
-        backgroundBecameActive = await reloadChangedBackgroundDocument(live, path);
-      }
-
-      touchedCurrent = true;
-      editorTouched = !!deleted || currentDocumentChanged || backgroundBecameActive;
-    } else {
-      // 无关文件变化：当前 diff 不进入加载状态，只刷新状态列表。
-      touchedNothing = true;
-    }
-
-    // 变化路径命中的其他已打开文档：不切换标签，在后台重新读取正文。
-    // 文件被外部删除时更新为删除状态页，文件内容变化时复用标签更新（规格 §7.2）。
-    // 只处理变化批次涉及的路径，不因一次无关刷新读取全部后台标签。
-    const currentKey = currentPath ? currentPath.toLowerCase() : null;
-    const diffKey = diffPath ? diffPath.toLowerCase() : null;
-    const openPaths = new Set((live.tabs || [])
-      .filter((tab) => tab.kind === "document" && typeof tab.path === "string")
-      .map((tab) => tab.path.toLowerCase()));
-    const backgroundChanged = [...new Set(relative.map((path) => path.toLowerCase()))]
-      .filter((path) => path !== currentKey && path !== diffKey && openPaths.has(path));
-    for (const path of backgroundChanged) {
-      const tab = (live.tabs || []).find(
-        (item) => item.kind === "document" && typeof item.path === "string" && item.path.toLowerCase() === path);
-      if (tab) await reloadChangedBackgroundDocument(live, tab.path);
-    }
-
-    await readBatchStatus();
-    touchedCurrent = true;
+  // 先显示当前内容，不把目录遍历、后台标签和 Git 查询加进正文等待链。
+  let editorTouched = false;
+  if (diff?.path && relative.has(diff.path.toLowerCase())) {
+    const activeTabId = live.activeTabId;
+    await loadDiff(diff.path, { ...live.diffParts, force: true }).catch(() => null);
+    editorTouched = window.__augitLive === live && live.activeTabId === activeTabId && live.editor === 'diff';
   }
-
-  if (!touchedCurrent && !touchedNothing) return;
-  // 规格 §7.1 第 7 条：外部目录变化也要**增量更新当前已加载的目录** —— 重列展开集合里的每一层
-  //（未展开的目录不递归读取），晚到的旧批次由代际丢弃。
-  if (relative.length > 0) await refreshLoadedDirectories().catch(() => null);
-  // 保留真实文件、目录、错误恢复和Git元数据变化；只省去数据未变的区域重建。
-  // 当前文件内容可能变化而Git路径/状态完全相同，因此正文单独判断。
-  const statusChanged = statusBefore !== JSON.stringify([buildSnapshot(live.status, live.history), live.statusError]);
-  const regions = new Set();
-  if (statusChanged || changes.gitMetadata) {
-    for (const region of ["side", "statusbar", "bottomTool", "titlebar"]) regions.add(region);
+  if (window.__augitLive !== live) return;
+  if (currentPath && relative.has(currentPath.toLowerCase())) {
+    editorTouched = await reloadChangedBackgroundDocument(live, currentPath, { readStatus: () => statusRead }) || editorTouched;
   }
-  if (treeBefore !== JSON.stringify(live.tree)) regions.add("side");
+  if (window.__augitLive !== live) return;
   if (editorTouched) {
-    for (const region of ["editorContent", "editorTabs", "statusbar", "titlebar"]) regions.add(region);
+    refreshStatusRegions("editorContent", "editorTabs", "statusbar", "titlebar");
+    reportRefreshStageApplied(live, currentPath || diff?.path);
   }
-  if (regions.size) refreshStatusRegions(...regions);
-  if (statusChanged || changes.gitMetadata) void refreshCommitDetails();
-  reportRefreshStageApplied(live, currentPath);
+
+  for (const tab of [...(live.tabs || [])]) {
+    if (window.__augitLive !== live) return;
+    if (tab.kind !== "document" || tab.path === currentPath || !relative.has(tab.path?.toLowerCase())) continue;
+    if (await reloadChangedBackgroundDocument(live, tab.path)) {
+      refreshStatusRegions("editorContent", "editorTabs", "statusbar", "titlebar");
+    }
+  }
+  if (relative.size && window.__augitLive === live) {
+    const before = JSON.stringify(live.tree);
+    await refreshLoadedDirectories().catch(() => null);
+    if (window.__augitLive === live && before !== JSON.stringify(live.tree)) refreshStatusRegions("side");
+  }
 }
 
 /**

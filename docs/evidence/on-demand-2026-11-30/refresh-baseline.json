@@ -1,0 +1,53 @@
+{
+  "platform": "10.0.26200",
+  "executable": "D:\\github\\Augit\\artifacts\\release-1.0.0-local-verify\\portable\\Augit\\Augit.exe",
+  "webRoot": "D:/github/Augit/web",
+  "note": "真实文件监视器与 WebView2；慢查询通过延迟发送 Git 只读请求模拟。DOM 文字可见不等同屏幕首帧。",
+  "samples": [
+    {
+      "slowGit": false,
+      "iteration": 0,
+      "contentMs": 168.23110000000088,
+      "delayedQueries": 0
+    },
+    {
+      "slowGit": false,
+      "iteration": 1,
+      "contentMs": 130.69970000000103,
+      "delayedQueries": 0
+    },
+    {
+      "slowGit": false,
+      "iteration": 2,
+      "contentMs": 128.67649999999958,
+      "delayedQueries": 0
+    },
+    {
+      "slowGit": true,
+      "iteration": 0,
+      "contentMs": 1689.2181999999993,
+      "delayedQueries": 1
+    },
+    {
+      "slowGit": true,
+      "iteration": 1,
+      "contentMs": 1652.9639000000006,
+      "delayedQueries": 1
+    },
+    {
+      "slowGit": true,
+      "iteration": 2,
+      "contentMs": 1714.9743000000017,
+      "delayedQueries": 1
+    }
+  ],
+  "baselineRef": "e2742b7",
+  "liveDataSha256": "76ea02ea578c9b8ccfc82ff2d7c24ec1742ec542ab5b0d51b7f29425f0c88dc0",
+  "port": 59035,
+  "pid": 22476,
+  "errors": [],
+  "closeMs": 345.3124000000025,
+  "exitCode": 0,
+  "survivors": [],
+  "temporaryRemoved": true
+}

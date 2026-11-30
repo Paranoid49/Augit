@@ -931,3 +931,5 @@ Augit 原有一个 `.scrim`：`color-mix(in srgb, #EEF1F6 32%, transparent)` 底
 # 2026-11-30 按需性能批次登记
 
 第一批终端：首次打开加载 xterm，空闲读取退避，保持权威 Esc 返回正文及 Tab 进入 Shell。19 项终端 UI、14 项定向 Node、7 项 Shell 终端测试通过，构建 14.50s（零警告错误）；三组真实对照可见/隐藏空闲查询约减少 76.5%/94%，启动和内存未证明改善。四文件中仅 live-data MD5 `B7C31ABB600994B6789CAB72343D637B` → `28CD554CB0306F50AB2A07C2AD60A986`。完整改动、基线、共享哈希、命令、有效与无效证据、进程归属事故及 Windows 10 等未验证限制见[按需性能记录](performance-optimization-2026-11-30.md)。
+
+2026-11-30 第二批刷新解耦：当前正文与 Diff 不等待无关 Git 查询，保留删除判断、标签身份和比较上下文；后台 Diff 不重绘前台。55 项 Node、12 项浏览器断言通过，普通文件真实中位 130.7→73.7ms。live-data MD5 28CD554CB0306F50AB2A07C2AD60A986→91133223D4F799BF849F0E165612A0E4，其余三文件及共享资产未变。既有 Diff 连接尖端测试失败、测量范围、命令和清理拒绝见[本批记录](performance-optimization-2026-11-30.md)。

@@ -5,7 +5,7 @@ const start=source.indexOf('let workspaceChangesRunning = false;');
 const declarations=source.slice(start,source.indexOf('/** 把一次变化批次应用到界面。',start));
 function harness(){
  let callback,timer,pending=null,hold=null,reads=0;const applied=[],errors=[];
- const context={window:{__augitLive:{},setInterval(fn){timer=fn;return 1;}},document:{hidden:false},hasHost:()=>true,subscribe(name,fn){callback=fn;},clearReportedError(){},notifyErrorOnce(...args){errors.push(args);},describeFailure:x=>x,
+ const context={window:{__augitLive:{},setInterval(fn){timer=fn;return 1;}},document:{hidden:false},isWelcomeWorkspace:false,hasHost:()=>true,subscribe(name,fn){callback=fn;},clearReportedError(){},notifyErrorOnce(...args){errors.push(args);},describeFailure:x=>x,
  invoke:async()=>{reads++;const batch=pending;pending=null;return{available:true,files:batch?.files||[],gitMetadata:batch?.gitMetadata||false};},
  applyWorkspaceChanges:async batch=>{if(batch.files.length||batch.gitMetadata){const wait=hold;hold=null;if(wait)await wait;applied.push(batch);}}};
  vm.createContext(context);vm.runInContext('let changeTimer=0;const ChangeFallbackIntervalMs=2000;'+declarations+';startWorkspaceChangePolling();',context);

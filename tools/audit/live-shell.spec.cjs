@@ -1261,7 +1261,7 @@ async function main() {
       console.log(`live-icons 通过 ${passed} 项断言`);
       return;
     }
-    if (!process.argv.includes('--terminal-performance-only') && !process.argv.includes('--workspace-delivery-only') && !process.argv.includes('--restoration-only') && !process.argv.includes('--reference-only') && !process.argv.includes('--review-only') && !process.argv.includes('--scene-alignment-only') && !process.argv.includes('--filter-popups-only') && !process.argv.includes('--settings-diff-only') && !process.argv.includes('--find-blame-only') && !process.argv.includes('--goal-conflict-only') && !process.argv.includes('--goal-log-only') && !process.argv.includes('--empty-session-only') && !process.argv.includes('--goal-remote-only') && !process.argv.includes('--goal-write-only') && !process.argv.includes('--goal-startup-only') && !process.argv.includes('--settings-state-only') && !process.argv.includes('--restoration-fixes-only') && !process.argv.includes('--pixel-remediation-only') && !process.argv.includes('--large-text-only')) {
+    if (!process.argv.includes('--refresh-performance-only') && !process.argv.includes('--terminal-performance-only') && !process.argv.includes('--workspace-delivery-only') && !process.argv.includes('--restoration-only') && !process.argv.includes('--reference-only') && !process.argv.includes('--review-only') && !process.argv.includes('--scene-alignment-only') && !process.argv.includes('--filter-popups-only') && !process.argv.includes('--settings-diff-only') && !process.argv.includes('--find-blame-only') && !process.argv.includes('--goal-conflict-only') && !process.argv.includes('--goal-log-only') && !process.argv.includes('--empty-session-only') && !process.argv.includes('--goal-remote-only') && !process.argv.includes('--goal-write-only') && !process.argv.includes('--goal-startup-only') && !process.argv.includes('--settings-state-only') && !process.argv.includes('--restoration-fixes-only') && !process.argv.includes('--pixel-remediation-only') && !process.argv.includes('--large-text-only')) {
       await require('./live-layout.cjs')({ browser, port, stubHost, stubData, data: WORKSPACE, check });
     }
     if (process.argv.includes('--layout-only') || process.argv.includes('--layout-details-only')) {
@@ -1311,6 +1311,7 @@ async function main() {
     };
 
     const goalModules = {
+      '--refresh-performance-only': './live-refresh-performance.cjs',
       '--terminal-performance-only': './live-terminal-performance.cjs',
       '--workspace-delivery-only': './live-workspace-delivery.cjs',
       '--goal-conflict-only': './live-goal-conflict.cjs',
