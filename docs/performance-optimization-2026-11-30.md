@@ -237,3 +237,8 @@ if ($testProcess.HasExited) { $testProcess.Dispose(); Remove-Item -LiteralPath $
 恢复后再次核对这8处路径。`large-preview` 确认为空目录且不是符号链接，已使用不带递归参数的 `Remove-Item -LiteralPath` 删除，并确认路径不存在。其余7处仍存在，内容最后修改时间均在原任务测量期间；没有发现路径内符号链接或当前进程引用。
 
 对 `host-test` 再次尝试限定单个绝对路径，并增加路径、符号链接和进程引用检查，仍被自动审批以“blocked by policy”拒绝，命令未执行。没有通过其它工具绕过；因此当前待清理数由8降为7，Goal仍不能标为完成。两处临时profile，以及 `host-test`、`icons`、`startup-screen`、`startup-screen-final`、`startup-screen-equivalent` 需在删除限制解除后清理。此次没有更改产品源码或启动测试进程；已验证的功能与性能结论不变。当前路径、进程及端口检查见 [恢复清理记录](evidence/on-demand-2026-11-30/cleanup-resumed.json)。
+### 2026-12-01 用户清理后的最终验收
+
+用户确认已完成清理后，恢复收尾并只读复核上述全部8处任务临时路径：均已不存在，相关路径没有进程引用，测量端口61958、49672、62485、63315均无监听。本次没有启动应用、服务器或后台测试进程，没有新增临时资源；工作区在记录更新前干净。此前各节“仍留在”“尚未完成”的清理状态仅代表当时检查结果，以本节及 [最终清理证据](evidence/on-demand-2026-11-30/cleanup-completed.json) 为准。
+
+五项优化及启动调查已经完成，清理阻碍已解除，Goal 可以完成。仅新增收尾文档和证据，执行差异空白与记录结构检查，不重复功能测试。已有性能结论、已知基线失败和未验证平台范围保持不变；正式域名仍为 augit.local，实验域名迁移不属于本轮交付。
