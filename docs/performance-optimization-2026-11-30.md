@@ -231,3 +231,9 @@ if ($testProcess.HasExited) { $testProcess.Dispose(); Remove-Item -LiteralPath $
 仍有两处任务临时目录未能删除：`C:\Users\wl024\AppData\Local\Temp\Augit-refresh-perf-2UN2Lk` 与 `C:\Users\wl024\AppData\Local\Temp\Augit-startup-screen-6711574bb2124726990f64eea00baf95`。精确删除被自动审批以“blocked by policy”拒绝，未改用其它工具绕过；相关测试进程已退出。清理要求因此尚未全部完成，不能把Goal标为全部完成，也不能宣称零临时残留。
 
 收尾删除任务产物目录的命令也被自动审批以“blocked by policy”拒绝，命令未执行。以下目录仍留在 `D:\github\Augit\artifacts\on-demand-2026-11-30`：`host-test`、`icons`、`large-preview`、`startup-screen`、`startup-screen-final`、`startup-screen-equivalent`。其中前者是仅供对照的实验构建；其余为已作废或已被正式证据替代的截图/诊断材料。未换用其它工具删除。最终端口61958、49672、62485、63315均无监听者，任务测试进程未残留；原有Augit仍为PID12008。其他原始JSON与日志保留用于审计成功及失败过程，只有正文明确引用的有效样本参与结论。
+
+### Goal 恢复后的清理复核
+
+恢复后再次核对这8处路径。`large-preview` 确认为空目录且不是符号链接，已使用不带递归参数的 `Remove-Item -LiteralPath` 删除，并确认路径不存在。其余7处仍存在，内容最后修改时间均在原任务测量期间；没有发现路径内符号链接或当前进程引用。
+
+对 `host-test` 再次尝试限定单个绝对路径，并增加路径、符号链接和进程引用检查，仍被自动审批以“blocked by policy”拒绝，命令未执行。没有通过其它工具绕过；因此当前待清理数由8降为7，Goal仍不能标为完成。两处临时profile，以及 `host-test`、`icons`、`startup-screen`、`startup-screen-final`、`startup-screen-equivalent` 需在删除限制解除后清理。此次没有更改产品源码或启动测试进程；已验证的功能与性能结论不变。当前路径、进程及端口检查见 [恢复清理记录](evidence/on-demand-2026-11-30/cleanup-resumed.json)。
