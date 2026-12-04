@@ -49,6 +49,87 @@ let workspaceLoadGeneration = 0;
 // 所有目录读取共用刷新代次；F5 后的旧展开请求不能重新写入缓存。
 let treeListingGeneration = 0;
 
+// 定位意图独立于树的选择；用户后续操作、切换标签或刷新目录会使旧请求失效。
+let projectRevealGeneration = 0;
+let pendingProjectReveal = null;
+let projectTreePatchPending = false;
+
+function openedProjectFilePath(live = window.__augitLive) {
+  const tab = live?.tabs?.find(item => item.id === live.activeTabId);
+  const path = tab?.path;
+  if (!tab || !["document", "comparison"].includes(tab.kind) || typeof path !== "string") return null;
+  const normalized = path.replaceAll("\\", "/");
+  if (!normalized || normalized.startsWith("/") || normalized.includes(":")) return null;
+  if (normalized.split("/").some(part => !part || part === "." || part === ".." || part.toLowerCase() === ".git")) return null;
+  return normalized;
+}
+
+function cancelProjectReveal() {
+  projectRevealGeneration++;
+  pendingProjectReveal = null;
+}
+
+/** 仅列举目标祖先链，成功后一次性展开；失败不留下半展开状态。 */
+async function selectOpenedProjectFile() {
+  cancelProjectReveal();
+  const live = window.__augitLive;
+  const path = openedProjectFilePath(live);
+  if (!path || live.workspaceLoading) return;
+  const token = projectRevealGeneration;
+  const listing = treeListingGeneration;
+  const workspace = workspaceLoadGeneration;
+  const tabId = live.activeTabId;
+  const valid = () => token === projectRevealGeneration && listing === treeListingGeneration
+    && workspace === workspaceLoadGeneration && live === window.__augitLive
+    && tabId === live.activeTabId && path === openedProjectFilePath(live);
+  const parts = path.split("/");
+  const ancestors = [];
+  let parent = "";
+  let target;
+  for (let index = 0; index < parts.length; index++) {
+    const rows = await loadChildren(parent, index);
+    if (!valid()) return;
+    const expected = parts.slice(0, index + 1).join("/").toLowerCase();
+    target = rows.find(row => row.path.replaceAll("\\", "/").toLowerCase() === expected);
+    if (!target || (index < parts.length - 1 && (!target.isDirectory || !target.hasChildren))
+        || (index === parts.length - 1 && target.isDirectory)) return;
+    ancestors.push(parent);
+    parent = target.path;
+  }
+  for (const ancestor of ancestors) expandedPaths.add(ancestor);
+  live.tree = buildVisibleTree(live.name, live.rootPath ?? "");
+  pendingProjectReveal = { path: target.path, valid };
+  scheduleSessionPersist();
+  refresh("side");
+}
+
+/** 在树分帧插入结束后定位，不能在目标行尚未挂载时提前消费请求。 */
+function applyPendingProjectReveal() {
+  const pending = pendingProjectReveal;
+  if (!pending) return;
+  if (!pending.valid()) { pendingProjectReveal = null; return; }
+  if (projectTreePatchPending) return;
+  const row = document.querySelector(`.side-content.tree .tree-row[data-tree-path="${CSS.escape(pending.path)}"]`);
+  if (!row) return;
+  pendingProjectReveal = null;
+  pendingTreeScroll = null;
+  window.clearTimeout(pendingTreeScrollTimer);
+  selectTreeRow(row, { follow: false });
+  focusTreeRow(row);
+  row.scrollIntoView({ block: "nearest", inline: "nearest" });
+  const tree = row.closest(".side-content.tree");
+  window.__augitLive.treeScrollTop = tree.scrollTop;
+}
+
+function updateProjectRevealButton() {
+  const button = document.querySelector('.side-tool .tool-header [aria-label="Select Opened File"]');
+  if (button) button.disabled = !openedProjectFilePath() || !!window.__augitLive?.workspaceLoading;
+}
+
+for (const type of ["pointerdown", "keydown", "wheel"]) {
+  document.addEventListener(type, cancelProjectReveal, { capture: true, passive: true });
+}
+
 /** 列举一个目录并转换成树行（只取一层，展开时再调用）。 */
 async function loadChildren(parentPath, parentDepth) {
   if (childrenByPath.has(parentPath)) {
@@ -6144,6 +6225,7 @@ document.addEventListener("click", (event) => {
 }, true);
 
 function rebindAfterRender() {
+  updateProjectRevealButton();
   // 区域替换会重建整个搜索浮层；重新量一次 header，否则选项失去 inline left/top，
   // 绝对定位全部叠在原点（本轮实测 ignored checkbox 盖住 Match case）。
   if (document.querySelector(".search-overlay") && typeof window.measureSearchOverlay === "function") {
@@ -6178,6 +6260,7 @@ function rebindAfterRender() {
   restoreChangesState();
   // 项目树的位置与树内焦点同样跨重绘保留（规格 §6 第 37 条）。
   restoreTreeState();
+  applyPendingProjectReveal();
   bindOverlayEscape();
   bindOverlayOutsideClick();
   bindTitlebarMenuHover();
@@ -6265,6 +6348,7 @@ function ensureMarkdownPreview(document_) {
 
 /** 让 live.document / live.editor 反映当前标签。 */
 function syncActiveTab() {
+  cancelProjectReveal();
   const live = tabState();
   if (!live) return;
   // 当前标签变化同样属于会话数据（防抖 + 内容相同不写盘）。
@@ -7195,15 +7279,7 @@ function guardUnwiredNavigation() {
       && event.target.closest('.side-tool .tool-header [aria-label="Select Opened File"]');
     if (locateCurrentFile) {
       event.preventDefault();
-      const live = window.__augitLive;
-      const path = live && live.document ? live.document.path : null;
-      const row = path
-        ? document.querySelector(`.side-content.tree .tree-row[data-tree-path="${CSS.escape(path)}"]`)
-        : null;
-      if (row) {
-        selectTreeRow(row);
-        row.scrollIntoView({ block: "nearest" });
-      }
+      if (!locateCurrentFile.disabled) void selectOpenedProjectFile();
       return;
     }
 
@@ -14239,6 +14315,7 @@ function patchProjectTree() {
   // 形态校验：路径集合完全对不上（换过工作区、换了视图）时交给区域替换更安全。
   if (existing.size > 0 && !desired.some((entry) => existing.has(entry.path))) return false;
   const generation = ++treePatchGeneration;
+  projectTreePatchPending = true;
   // 选中判据必须与渲染层**同源**（`window.__augitTreeSelection` 由 `mockup.js` 的 `shell()` 公布）：
   // 用户点过树行以 `live.treeSelectedPath` 为准，否则回落到当前文档路径，再回落到场景默认值。
   // 已有行的选中态本来就由 `selectTreeRow()` 直接写在 DOM 上（这里不再比较/纠正它），
@@ -14248,7 +14325,8 @@ function patchProjectTree() {
     ?? window.__augitTreeSelection
     ?? null;
   const step = (offset) => {
-    if (generation !== treePatchGeneration || !host.isConnected || !layersAllowProjectTree(live)) return;
+    if (generation !== treePatchGeneration) return;
+    if (!host.isConnected || !layersAllowProjectTree(live)) { projectTreePatchPending = false; return; }
     const end = Math.min(offset + TREE_PATCH_CHUNK, desired.length);
     for (let index = offset; index < end; index += 1) {
       const entry = desired[index];
@@ -14292,6 +14370,8 @@ function patchProjectTree() {
       if (hadFocus) host.focus({ preventScroll: true });
     }
     if (typeof window.__augitMeasureTabFade === "function") window.__augitMeasureTabFade();
+    projectTreePatchPending = false;
+    queueMicrotask(applyPendingProjectReveal);
   };
   step(0);
   return true;

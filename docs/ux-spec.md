@@ -328,6 +328,8 @@ Diff 请求键由仓库、文件路径、比较基准、单栏或双栏、忽略
 
 ### 7.1 项目与文件查看
 
+2026-12-04：Project 标题工具栏沿用靶心图标 `Select Opened File`，悬停显示同名提示；无活动项目文件时原位禁用。点击按需展开目标祖先、滚动到可见位置并选中聚焦，不改变正文和标签。新输入、标签切换或目录刷新会放弃旧定位请求。仅提供点击入口，不显示未实现的 PyCharm `Alt+F1, 1` 菜单快捷键。实机与源码依据见 [定位验收记录](project-reveal-2026-12-04.md)。
+
 视觉稿：[打开工作区](ux-mockups/workspace-open.html)、[初始化仓库](ux-mockups/repository-init.html)、[项目和文件查看](ux-mockups/main-project.html)与[项目右键菜单](ux-mockups/project-context-menu.html)。
 
 - 初始进入工作区时立即显示标题栏、全局工具栏、项目窗口、标签条和状态栏。

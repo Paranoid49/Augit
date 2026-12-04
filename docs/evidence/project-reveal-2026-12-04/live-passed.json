@@ -1,0 +1,28 @@
+{
+  "platform": "10.0.26300",
+  "executable": "D:\\github\\Augit\\src\\Augit.Shell\\bin\\Debug\\net10.0-windows\\win-x64\\Augit.exe",
+  "webRoot": "D:/github/Augit/web",
+  "note": "真实 WebView2 项目定位：350行目录、折叠祖先、重复点击和正文身份隔离。",
+  "samples": [],
+  "liveDataSha256": "de58bbb5ac5a6ef98b362355c574506c4565fd9d4512ba8b11add5d9c95c74a4",
+  "port": 57343,
+  "pid": 14004,
+  "first": {
+    "visible": true,
+    "sameEditor": true,
+    "id": "tab-1",
+    "count": 1,
+    "selected": "true",
+    "reads": [
+      "docs",
+      "docs/deep"
+    ],
+    "documentReads": 0,
+    "label": "Select Opened File"
+  },
+  "repeatReads": 0,
+  "errors": [],
+  "exitCode": 0,
+  "survivors": [],
+  "temporaryRemoved": true
+}

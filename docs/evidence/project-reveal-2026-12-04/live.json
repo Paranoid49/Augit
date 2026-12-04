@@ -1,0 +1,31 @@
+{
+  "platform": "10.0.26300",
+  "executable": "D:\\github\\Augit\\src\\Augit.Shell\\bin\\Debug\\net10.0-windows\\win-x64\\Augit.exe",
+  "webRoot": "D:/github/Augit/web",
+  "note": "真实 WebView2 项目定位：350行目录、折叠祖先、重复点击和正文身份隔离。",
+  "samples": [],
+  "liveDataSha256": "de58bbb5ac5a6ef98b362355c574506c4565fd9d4512ba8b11add5d9c95c74a4",
+  "port": 56186,
+  "pid": 13496,
+  "first": {
+    "visible": true,
+    "sameEditor": true,
+    "id": "tab-1",
+    "count": 1,
+    "selected": "true",
+    "reads": [],
+    "documentReads": 0,
+    "label": "Select Opened File"
+  },
+  "error": "page.screenshot: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - taking page screenshot\u001b[22m\n\u001b[2m  - waiting for fonts to load...\u001b[22m\n\u001b[2m  - fonts loaded\u001b[22m\n\n    at main (D:\\github\\Augit\\tools\\audit\\project-reveal-live.cjs:101:16)",
+  "state": {
+    "errors": [],
+    "text": "docs/deep/target.txt　Read-only1REVEAL_CONTENT",
+    "ready": true,
+    "git": true,
+    "history": true,
+    "refs": true
+  },
+  "survivors": [],
+  "temporaryRemoved": true
+}
