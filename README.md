@@ -1,20 +1,20 @@
 # Augit
 
 [![CI](https://github.com/Paranoid49/Augit/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Paranoid49/Augit/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/Paranoid49/Augit?label=release)](https://github.com/Paranoid49/Augit/releases/tag/v1.0.2)
+[![Release](https://img.shields.io/github/v/release/Paranoid49/Augit?label=release)](https://github.com/Paranoid49/Augit/releases/tag/v1.0.3)
 
 Augit 是面向「代码由外部 AI、脚本或人工修改」这一协作方式的轻量 Windows 只读项目查看器与 Git 图形工具。开发者在 Augit 中浏览项目、检查变化并执行 Git 操作；Augit 不接入 AI，也不提供普通代码编辑和保存。
 
-本源码对应 **Augit 1.0.2 正式版**，新增项目工具栏定位当前打开文件：自动展开父目录、滚动并选中，保留正文与标签；同时包含1.0.1的性能优化。发布状态、下载与验证边界见[1.0.2 发布说明](https://github.com/Paranoid49/Augit/releases/tag/v1.0.2)。本 README 随便携包分发；实际版本以 ProductVersion 为准。
+本源码对应 **Augit 1.0.3 正式版**，修复工具窗口标题的隐藏动作：Project、Commit、Git 日志、文件历史、分支比较与 Terminal 的横线按钮始终隐藏所在区域，再次点击工具轨恢复原工具；移除标题与 JSON 工具栏中没有实际动作的三点占位。同时包含1.0.2的项目文件定位与1.0.1的性能优化。发布状态、下载与验证边界见[1.0.3 发布说明](https://github.com/Paranoid49/Augit/releases/tag/v1.0.3)。本 README 随便携包分发；实际版本以 ProductVersion 为准。
 
 ## 下载与运行（无需从源码构建）
 
 | 方式 | 下载 | 适合场景 |
 | --- | --- | --- |
-| 便携版 | [Augit-1.0.2-win-x64-portable.zip](https://github.com/Paranoid49/Augit/releases/download/v1.0.2/Augit-1.0.2-win-x64-portable.zip) | 解压即用；不需要管理员权限和 .NET 安装；大小与哈希见发布页及校验和 |
-| 校验和 | [SHA256SUMS.txt](https://github.com/Paranoid49/Augit/releases/download/v1.0.2/SHA256SUMS.txt) | 下载后核对文件完整性 |
+| 便携版 | [Augit-1.0.3-win-x64-portable.zip](https://github.com/Paranoid49/Augit/releases/download/v1.0.3/Augit-1.0.3-win-x64-portable.zip) | 解压即用；不需要管理员权限和 .NET 安装；大小与哈希见发布页及校验和 |
+| 校验和 | [SHA256SUMS.txt](https://github.com/Paranoid49/Augit/releases/download/v1.0.3/SHA256SUMS.txt) | 下载后核对文件完整性 |
 
-发布页：<https://github.com/Paranoid49/Augit/releases/tag/v1.0.2>
+发布页：<https://github.com/Paranoid49/Augit/releases/tag/v1.0.3>
 
 变更记录：<https://github.com/Paranoid49/Augit/blob/main/CHANGELOG.md>
 自动更新与签名说明：[docs/auto-update.md](https://github.com/Paranoid49/Augit/blob/main/docs/auto-update.md)
@@ -55,7 +55,7 @@ Augit 是面向「代码由外部 AI、脚本或人工修改」这一协作方�
 
 ## 便携版：解压即用
 
-- 把 `Augit-1.0.2-win-x64-portable.zip` 解压到任意本地目录，运行其中的 `Augit.exe`。
+- 把 `Augit-1.0.3-win-x64-portable.zip` 解压到任意本地目录，运行其中的 `Augit.exe`。
 - 便携版已内置 .NET 10 Runtime（self-contained），新电脑无需预装 .NET；不写入系统 PATH，不添加资源管理器菜单，也不会安装或修改共享运行时。
 - 首次启动没有可用最近目录时显示「Open Workspace」启动页，不会把 `Augit.exe` 所在的发布目录当成项目；请通过「打开目录」选择真实工作区。
 - 仍需系统已有 Microsoft Edge WebView2 Runtime。缺少 WebView2 时 Augit 会明确提示缺失项，并给出微软官方下载入口；补齐后重新运行即可。
