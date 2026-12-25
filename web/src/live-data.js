@@ -6621,6 +6621,24 @@ function currentLayout() {
   return live.layout;
 }
 
+/** 标题栏隐藏是确定动作，不受当前焦点/活动工具归属影响，也不关闭会话。 */
+function hideToolRegion(region) {
+  if (region !== "side" && region !== "bottom") return;
+  const layout = currentLayout();
+  if (!layout || toolRegionHidden(layout, region)) return;
+  const name = region === "side" ? layout.side
+    : layout.bottom === "terminal" ? "terminal"
+      : ["git", "file-history", "branch-compare"].includes(layout.bottom) ? "history" : null;
+  if (!name) return;
+  rememberTreeStateBeforeRender();
+  rememberCommitFocusBeforeRender();
+  // 复用工具轨的隐藏/恢复路径，保留文件历史类型及终端会话；不能直接toggle当前活动入口。
+  layout.userDriven = true;
+  layout.activeRail = name;
+  applyRailAction(name);
+  document.querySelector('.editor-content [tabindex="0"], .workspace [tabindex="0"]')?.focus({ preventScroll: true });
+}
+
 function applyRailAction(name) {
   endPanelDrag();
   const layout = currentLayout();
@@ -7237,11 +7255,11 @@ function guardUnwiredNavigation() {
       return;
     }
 
-    const terminalHide = event.target.closest && event.target.closest('[aria-label="Hide Terminal"]');
-    if (terminalHide && terminalHide.closest('.terminal-tool')) {
+    const hideTool = event.target.closest && event.target.closest('[data-tool-hide]');
+    if (hideTool && hideTool.closest('.side-tool > .tool-header, .bottom-tool > .bottom-header')) {
       event.preventDefault();
-      // 隐藏只收起底部工具窗口，会话保留（再次点入口即恢复）。
-      applyRailAction("terminal");
+      event.stopPropagation();
+      hideToolRegion(hideTool.dataset.toolHide);
       return;
     }
 
@@ -7256,22 +7274,6 @@ function guardUnwiredNavigation() {
     if (jumpToLineButton) {
       event.preventDefault();
       openGoToLineDialog();
-      return;
-    }
-
-    const minimizeTool = event.target.closest
-      && event.target.closest('.side-tool .tool-header [aria-label="Minimize"]');
-    if (minimizeTool) {
-      event.preventDefault();
-      const layout = currentLayout();
-      if (layout) {
-        layout.userDriven = true;
-        endPanelDrag();
-        setToolRegionHidden(layout, 'side', true);
-        layout.activeRail = '';
-        window.__augitRenderToolLayout();
-        rebindAfterRender();
-      }
       return;
     }
 

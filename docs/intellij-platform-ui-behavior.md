@@ -941,3 +941,7 @@ Augit 原有一个 `.scrim`：`color-mix(in srgb, #EEF1F6 32%, transparent)` 底
 2026-11-30 启动分段与便携包收尾：默认关闭的原生启动诊断记录主窗生命周期，网页增加阶段标记。无CDP三对测量把约2秒等待定位到导航，隔离改用 `.test` 后导航约78–106ms；正式域名未迁移，不把实验提速计入交付。最终288项Shell、102项Node、83项定向浏览器断言通过，Release重建20.64s零警告错误。live-data MD5 `004C6130DF95EF51C00DEB51C809224A` → `05D4E8C8988CDBA3198924BFDCDCECB6`，其余三文件与共享资产不变。完整时钟边界、包身份、命令、既有失败、Windows10未验证和清理拒绝见[第五批记录](performance-optimization-2026-11-30.md)。
 
 2026-12-04：对照本机 PyCharm Select Opened File 及本地576e328源码，补齐主动项目定位祖先展开、滚动、选中和聚焦。既有靶心图标、CSS和共享资产不改；仅live-data.js变化（MD5：05D4E8C8988CDBA3198924BFDCDCECB6 → AF5BBEAC0F2DD070FFDBD6BBC85C67A4）。46项定向测试及真实WebView2定位通过，测试实例与临时目录已清理；深色、混合DPI和Windows10未验证。完整哈希、命令和限制见 [定位验收记录](project-reveal-2026-12-04.md)。
+
+## 2026-12-04 工具窗口标题动作
+
+见 [修复与验证记录](tool-window-actions-2026-12-04.md)。本地 IntelliJ HideToolWindowAction 的隐藏语义用于对齐；不是最小化应用，不关闭终端会话。删除用户指出的空动作及同类占位，不删除真实菜单。

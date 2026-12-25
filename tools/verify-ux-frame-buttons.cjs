@@ -41,7 +41,11 @@ async function main() {
         const mutedPanel = theme === 'dark' ? 'rgb(33, 35, 38)' : 'rgb(247, 248, 249)';
         const faint = theme === 'dark' ? 'rgb(76, 79, 86)' /* 权威深色 faint = #4C4F56；旧 #5A5D63 是另一个灰阶 */ : 'rgb(159, 162, 168)';
         const controls = page.locator('.rail-button, .side-tool:has(.side-content.tree) > .tool-header .icon-button, .terminal-header .icon-button');
-        assert.equal(await controls.count(), 12);
+        // 按区域核对动作，避免新增定位按钮/删除空菜单后沿用旧总数。
+        assert.equal(await page.locator('.rail-button').count(), 5);
+        assert.deepEqual(await page.locator('.side-tool:has(.side-content.tree) > .tool-header .icon-button').evaluateAll(elements => elements.map(e => e.getAttribute('aria-label'))),
+          ['Select Opened File', 'Collapse Project Tree', 'Minimize']);
+        assert.equal(await page.locator('.terminal-header .icon-button').count(), 5);
         const bounds = await controls.evaluateAll(elements => elements.map(element => element.getBoundingClientRect().toJSON()));
         const read = (button, pseudo = null) => button.evaluate((element, pseudo) => {
           const style = getComputedStyle(element, pseudo);

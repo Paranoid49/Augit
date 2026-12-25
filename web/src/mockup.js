@@ -1388,7 +1388,7 @@ function jsonView() {
   if (liveDocument()) return liveJsonDocument();
   const state = new URLSearchParams(window.location.search).get("json-state") || "formatted";
   const invalid = state === "invalid";
-  return `<div class="document-view json-document ${invalid ? "json-invalid" : ""}" data-json-mode="${invalid || state === "source" ? "source" : "formatted"}"><div class="document-toolbar"><span class="document-path">Augit › global.json　Read-only</span><div class="segmented document-modes"><button class="segment" aria-label="Raw" data-json-mode="source">${icon("document-source")}</button><button class="segment" aria-label="Formatted" data-json-mode="formatted" ${invalid ? 'disabled title="Invalid JSON. See the error location in Raw view"' : ""}>${icon("document-formatted")}</button></div><button class="icon-button" aria-label="More">${icon("ellipsis-vertical")}</button></div>${invalid ? '<button class="json-error" data-json-error-line="4" aria-label="Locate JSON Error">Invalid JSON: line 4, column 19. Click to locate.</button>' : ""}<div class="code-view" tabindex="0" aria-label="Read-only JSON"></div></div>`;
+  return `<div class="document-view json-document ${invalid ? "json-invalid" : ""}" data-json-mode="${invalid || state === "source" ? "source" : "formatted"}"><div class="document-toolbar"><span class="document-path">Augit › global.json　Read-only</span><div class="segmented document-modes"><button class="segment" aria-label="Raw" data-json-mode="source">${icon("document-source")}</button><button class="segment" aria-label="Formatted" data-json-mode="formatted" ${invalid ? 'disabled title="Invalid JSON. See the error location in Raw view"' : ""}>${icon("document-formatted")}</button></div></div>${invalid ? '<button class="json-error" data-json-error-line="4" aria-label="Locate JSON Error">Invalid JSON: line 4, column 19. Click to locate.</button>' : ""}<div class="code-view" tabindex="0" aria-label="Read-only JSON"></div></div>`;
 }
 
 function bindJsonModes() {
@@ -1707,7 +1707,7 @@ function diffView(comparison = false, state = "ready", workspaceComparison = fal
 }
 
 function emptyChangesSide() {
-  return `<aside class="tool-window side-tool"><div class="tool-header"><span>Commit</span><span class="grow"></span><button class="icon-button" aria-label="More">${icon("ellipsis-vertical")}</button><button class="icon-button" aria-label="Minimize">${icon("minus")}</button></div>
+  return `<aside class="tool-window side-tool"><div class="tool-header"><span>Commit</span><span class="grow"></span><button class="icon-button" data-tool-hide="side" aria-label="Minimize" title="Hide Tool Window">${icon("minus")}</button></div>
     <div class="changes-layout"><div class="toolbar"><button class="toolbar-button" aria-label="Refresh">${icon("refresh-cw")}</button><button class="toolbar-button" disabled aria-label="Rollback">${icon("undo-2")}</button><button class="toolbar-button" disabled aria-label="Show Diff">${icon("git-compare-arrows")}</button></div>
     ${statusRefreshNotice()}
     <div class="empty-tool-state"><div><strong>No changes to commit</strong><p>The working tree matches HEAD.</p></div></div>
@@ -1725,7 +1725,7 @@ function emptyChangesSide() {
  * 骨架与空状态保持一致（规格 §6.5 的加载反馈、§10.1 的稳定空状态）。
  */
 function loadingChangesSide() {
-  return `<aside class="tool-window side-tool"><div class="tool-header"><span>Commit</span><span class="grow"></span><button class="icon-button" aria-label="More">${icon("ellipsis-vertical")}</button><button class="icon-button" aria-label="Minimize">${icon("minus")}</button></div>
+  return `<aside class="tool-window side-tool"><div class="tool-header"><span>Commit</span><span class="grow"></span><button class="icon-button" data-tool-hide="side" aria-label="Minimize" title="Hide Tool Window">${icon("minus")}</button></div>
     <div class="changes-layout"><div class="toolbar"><button class="toolbar-button" aria-label="Refresh">${icon("refresh-cw")}</button><button class="toolbar-button" disabled aria-label="Rollback">${icon("undo-2")}</button><button class="toolbar-button" disabled aria-label="Show Diff">${icon("git-compare-arrows")}</button></div>
     <div class="empty-tool-state" role="status"><div><strong>Loading changes…</strong><p>Reading working tree status from Git.</p></div></div>
     <div class="commit-box"><div class="commit-options"><span class="commit-amend" title="Amend this commit into the previous commit"><span class="fake-check"></span><span>Amend</span></span><a class="commit-last" href="git-history.html" title="View the last commit in Git Log">last commit</a><span class="commit-count" hidden></span></div>
@@ -2791,7 +2791,7 @@ function liveProjectTree(selected, live) {
   const rows = live.tree.map((entry) => liveTreeRowHtml(entry, selected, live)).join("");
   return `
     <aside class="tool-window side-tool">
-      <div class="tool-header"><span>Project</span><span>${icon("chevron-down")}</span><span class="grow"></span><span class="header-actions"><button class="icon-button" aria-label="Select Opened File">${icon("locate-fixed")}</button><button class="icon-button" aria-label="Collapse Project Tree">${icon("collapse-all")}</button><button class="icon-button" aria-label="More">${icon("ellipsis-vertical")}</button><button class="icon-button" aria-label="Minimize">${icon("minus")}</button></span></div>
+      <div class="tool-header"><span>Project</span><span>${icon("chevron-down")}</span><span class="grow"></span><span class="header-actions"><button class="icon-button" aria-label="Select Opened File">${icon("locate-fixed")}</button><button class="icon-button" aria-label="Collapse Project Tree">${icon("collapse-all")}</button><button class="icon-button" data-tool-hide="side" aria-label="Minimize" title="Hide Tool Window">${icon("minus")}</button></span></div>
       <div class="side-content tree" role="tree" aria-label="Project Files">
         ${rows}
       </div>
@@ -2824,7 +2824,7 @@ function projectTree(selected = "product-spec.md", liveRows = null) {
   ];
   return `
     <aside class="tool-window side-tool">
-      <div class="tool-header"><span>Project</span><span>${icon("chevron-down")}</span><span class="grow"></span><span class="header-actions"><button class="icon-button" aria-label="Select Opened File">${icon("locate-fixed")}</button><button class="icon-button" aria-label="Collapse Project Tree">${icon("collapse-all")}</button><button class="icon-button" aria-label="More">${icon("ellipsis-vertical")}</button><button class="icon-button" aria-label="Minimize">${icon("minus")}</button></span></div>
+      <div class="tool-header"><span>Project</span><span>${icon("chevron-down")}</span><span class="grow"></span><span class="header-actions"><button class="icon-button" aria-label="Select Opened File">${icon("locate-fixed")}</button><button class="icon-button" aria-label="Collapse Project Tree">${icon("collapse-all")}</button><button class="icon-button" data-tool-hide="side" aria-label="Minimize" title="Hide Tool Window">${icon("minus")}</button></span></div>
       <div class="side-content tree">
         ${rows.map(([depth, chevron, fileIcon, name, path, href]) => {
           // 参考 Project Files 根行直接显示完整工作区路径，不再拼接项目名与路径后缀。
@@ -2914,7 +2914,7 @@ function liveChangesSide() {
   const changed = status.files.filter(file => file.group === "Changes").length;
   return `
     <aside class="tool-window side-tool">
-      <div class="tool-header"><span>Commit</span><span class="grow"></span><span class="header-actions"><button class="icon-button" aria-label="More">${icon("ellipsis-vertical")}</button><button class="icon-button" aria-label="Minimize">${icon("minus")}</button></span></div>
+      <div class="tool-header"><span>Commit</span><span class="grow"></span><span class="header-actions"><button class="icon-button" data-tool-hide="side" aria-label="Minimize" title="Hide Tool Window">${icon("minus")}</button></span></div>
       <div class="changes-layout">
         <div class="toolbar"><button class="toolbar-button" aria-label="Refresh">${icon("refresh-cw")}</button><button class="toolbar-button" data-action="rollback-change" aria-label="Rollback">${icon("undo-2")}</button><button class="toolbar-button" data-action="show-change-diff" data-disabled-reason="Select or include a file in Changes first." aria-label="Show Diff"${canShowDiff ? "" : ' disabled title="Select or include a file in Changes first."'}>${icon("git-compare-arrows")}</button><button class="toolbar-button" aria-label="Expand All">${icon("download")}</button><button class="toolbar-button" aria-label="Preview">${icon("eye")}</button></div>
         ${statusRefreshNotice()}
@@ -2943,7 +2943,7 @@ function changesSide(selected = "app.manifest") {
   }).join("");
   return `
     <aside class="tool-window side-tool">
-      <div class="tool-header"><span>Commit</span><span class="grow"></span><span class="header-actions"><button class="icon-button" aria-label="More">${icon("ellipsis-vertical")}</button><button class="icon-button" aria-label="Minimize">${icon("minus")}</button></span></div>
+      <div class="tool-header"><span>Commit</span><span class="grow"></span><span class="header-actions"><button class="icon-button" data-tool-hide="side" aria-label="Minimize" title="Hide Tool Window">${icon("minus")}</button></span></div>
       <div class="changes-layout">
         <div class="toolbar"><button class="toolbar-button" aria-label="Refresh">${icon("refresh-cw")}</button><button class="toolbar-button" aria-label="Rollback">${icon("undo-2")}</button><button class="toolbar-button" data-action="show-change-diff" aria-label="Show Diff">${icon("git-compare-arrows")}</button><button class="toolbar-button" aria-label="Expand All">${icon("download")}</button><button class="toolbar-button" aria-label="Preview">${icon("eye")}</button></div>
         <div class="changes-list" role="tree" aria-label="Files to Commit" tabindex="0">
@@ -3380,7 +3380,7 @@ function liveJsonDocument() {
   const formattedButton = invalid
     ? `<button class="segment" aria-label="Formatted" data-json-mode="formatted" disabled title="Invalid JSON. See the error location in Raw view">${icon("document-formatted")}</button>`
     : `<button class="segment" aria-label="Formatted" data-json-mode="formatted">${icon("document-formatted")}</button>`;
-  return `<div class="document-view json-document${invalid ? " json-invalid" : ""}" data-json-mode="${mode}"><div class="document-toolbar"><span class="document-path">${escapeHtml(document_.path)}\u3000Read-only</span><div class="segmented document-modes"><button class="segment" aria-label="Raw" data-json-mode="source">${icon("document-source")}</button>${formattedButton}</div><button class="icon-button" aria-label="More">${icon("ellipsis-vertical")}</button></div>${errorBar}<div class="code-view" tabindex="0" aria-label="Read-only JSON" data-json-source="${escapeHtml(document_.text || "")}" data-json-formatted="${escapeHtml(invalid ? "" : (document_.formatted || ""))}" data-json-error-line="${invalid ? escapeHtml(String(error.line)) : ""}">${liveLineViews(formatted)}</div></div>`;
+  return `<div class="document-view json-document${invalid ? " json-invalid" : ""}" data-json-mode="${mode}"><div class="document-toolbar"><span class="document-path">${escapeHtml(document_.path)}\u3000Read-only</span><div class="segmented document-modes"><button class="segment" aria-label="Raw" data-json-mode="source">${icon("document-source")}</button>${formattedButton}</div></div>${errorBar}<div class="code-view" tabindex="0" aria-label="Read-only JSON" data-json-source="${escapeHtml(document_.text || "")}" data-json-formatted="${escapeHtml(invalid ? "" : (document_.formatted || ""))}" data-json-error-line="${invalid ? escapeHtml(String(error.line)) : ""}">${liveLineViews(formatted)}</div></div>`;
 }
 
 /** 文件大小标签：与视觉稿一致（`52.5 KB` / `4.8 MB`）。 */
@@ -4692,7 +4692,7 @@ function liveGitLog(history, selected, cancelComparison, loading = false) {
   const filterEmptyRow = `<div class="empty-tool-state"><div><strong>No commits match the filters</strong><p>Adjust or clear the filters.</p><button type="button" class="secondary-button" data-history-action="reset-filters">Reset Filters</button></div></div>`;
   const branchesCollapsed = !!(live && live.logBranchesCollapsed);
   return `<section class="bottom-tool">
-    <div class="bottom-header"><span class="bottom-title">Git</span><button class="tool-tab active">Log</button><span class="grow"></span>${cancelComparison ? "" : ""}<button class="icon-button">${icon("ellipsis-vertical")}</button><button class="icon-button">${icon("minus")}</button></div>
+    <div class="bottom-header"><span class="bottom-title">Git</span><button class="tool-tab active">Log</button><span class="grow"></span>${cancelComparison ? "" : ""}<button class="icon-button" data-tool-hide="bottom" aria-label="Hide Git" title="Hide Git">${icon("minus")}</button></div>
     <div class="git-toolbar-layout">
       ${gitLogStripe(!!(live && live.logBranchesCollapsed))}
       <div class="git-log${branchesCollapsed ? " branches-collapsed" : ""}">
@@ -4780,7 +4780,7 @@ function gitLog(selected = true, complexGraph = false, cancelComparison = false,
   const detailMeta = complexGraph ? "cb20f43 · I49 · 2026/8/29 10:00" : "dfe5c25a · I49 · 2026/8/28 21:32";
   const detailBody = complexGraph ? "" : `<p class="commit-meta">安装器检测到兼容运行时后保持当前环境，不重复更新系统组件。</p>`;
   return `<section class="bottom-tool">
-    <div class="bottom-header"><span class="bottom-title">Git</span><button class="tool-tab active">Log</button><span class="grow"></span>${cancelComparison ? '<a class="toolbar-button" href="history-diff-cancelled.html">Cancel Comparison</a>' : ""}<button class="icon-button">${icon("ellipsis-vertical")}</button><button class="icon-button">${icon("minus")}</button></div>
+    <div class="bottom-header"><span class="bottom-title">Git</span><button class="tool-tab active">Log</button><span class="grow"></span>${cancelComparison ? '<a class="toolbar-button" href="history-diff-cancelled.html">Cancel Comparison</a>' : ""}<button class="icon-button" data-tool-hide="bottom" aria-label="Hide Git" title="Hide Git">${icon("minus")}</button></div>
     <div class="git-toolbar-layout">
       ${gitLogStripe(false)}
       <div class="git-log">
@@ -4940,7 +4940,7 @@ function liveFileHistoryTool() {
   // 区域重绘按状态回填；标签/`aria-pressed` 沿用日志详情那一套既有语义（隐藏时标签是"隐藏提交详情"）。
   const detailsHidden = !!window.__augitLive.fileHistoryDetailsHidden;
   const eyeLabel = detailsHidden ? "Hide Commit Details" : "Show Commit Details";
-  return `<section class="bottom-tool"><div class="bottom-header"><span class="bottom-title">Git</span><a class="tool-tab" href="git-history.html">Log</a><button class="tool-tab active">History: ${escapeHtml(fileHistory.path || "")}</button><span class="grow"></span><button class="icon-button">${icon("ellipsis-vertical")}</button><button class="icon-button">${icon("minus")}</button></div><div class="history-tool-content" data-details-hidden="${detailsHidden ? "true" : "false"}"><div class="history-list-pane"><div class="history-toolbar"><span>Branch: HEAD</span><button class="icon-button">${icon("x")}</button><span class="toolbar-separator"></span><button class="icon-button">${icon("refresh-cw")}</button><button class="icon-button">${icon("git-compare-arrows")}</button><button class="icon-button">${icon("expand-all")}</button><button class="icon-button" aria-label="${eyeLabel}" aria-pressed="${detailsHidden ? "true" : "false"}">${icon("eye")}</button></div>${fileHistoryColumns()}<div class="history-rows">${rows}</div></div>${pane}</div></section>`;
+  return `<section class="bottom-tool"><div class="bottom-header"><span class="bottom-title">Git</span><a class="tool-tab" href="git-history.html">Log</a><button class="tool-tab active">History: ${escapeHtml(fileHistory.path || "")}</button><span class="grow"></span><button class="icon-button" data-tool-hide="bottom" aria-label="Hide Git" title="Hide Git">${icon("minus")}</button></div><div class="history-tool-content" data-details-hidden="${detailsHidden ? "true" : "false"}"><div class="history-list-pane"><div class="history-toolbar"><span>Branch: HEAD</span><button class="icon-button">${icon("x")}</button><span class="toolbar-separator"></span><button class="icon-button">${icon("refresh-cw")}</button><button class="icon-button">${icon("git-compare-arrows")}</button><button class="icon-button">${icon("expand-all")}</button><button class="icon-button" aria-label="${eyeLabel}" aria-pressed="${detailsHidden ? "true" : "false"}">${icon("eye")}</button></div>${fileHistoryColumns()}<div class="history-rows">${rows}</div></div>${pane}</div></section>`;
 }
 
 /**
@@ -4979,7 +4979,7 @@ function liveBranchCompareTool() {
   const cancelEntry = compare.loading
     ? '<button class="toolbar-button" data-branch-compare-cancel="true" aria-label="Cancel Comparison">Cancel Comparison</button>'
     : "";
-  return `<section class="bottom-tool"><div class="bottom-header"><span class="bottom-title">Git</span><a class="tool-tab" href="git-history.html">Log</a><button class="tool-tab active">Compare: ${escapeHtml(branch)} with ${escapeHtml(base)}</button><span class="grow"></span>${cancelEntry}<button class="icon-button" aria-label="Close Comparison" data-branch-compare-close="true">${icon("x")}</button><button class="icon-button">${icon("ellipsis-vertical")}</button><button class="icon-button">${icon("minus")}</button></div><div class="history-tool-content"><div class="history-list-pane"><div class="history-toolbar"><span>${escapeHtml(`${base}..${branch}`)}</span><span class="toolbar-separator"></span><span class="commit-meta">${commits.length} commits</span><span class="grow"></span><button class="icon-button" aria-label="Refresh" data-branch-compare-refresh="true">${icon("refresh-cw")}</button><button class="icon-button" aria-label="Show Commit Details">${icon("eye")}</button></div>${fileHistoryColumns()}<div class="history-rows">${rows}</div></div><div class="history-detail-pane"><div class="commit-detail">${head ? `<h3>${escapeHtml(head.subject)}</h3><div>${escapeHtml(head.hash)} · ${escapeHtml(head.author)} · ${escapeHtml(head.date)}</div>` : `<p class="commit-meta">Select a commit to view changes</p>`}</div></div></div></section>`;
+  return `<section class="bottom-tool"><div class="bottom-header"><span class="bottom-title">Git</span><a class="tool-tab" href="git-history.html">Log</a><button class="tool-tab active">Compare: ${escapeHtml(branch)} with ${escapeHtml(base)}</button><span class="grow"></span>${cancelEntry}<button class="icon-button" aria-label="Close Comparison" data-branch-compare-close="true">${icon("x")}</button><button class="icon-button" data-tool-hide="bottom" aria-label="Hide Git" title="Hide Git">${icon("minus")}</button></div><div class="history-tool-content"><div class="history-list-pane"><div class="history-toolbar"><span>${escapeHtml(`${base}..${branch}`)}</span><span class="toolbar-separator"></span><span class="commit-meta">${commits.length} commits</span><span class="grow"></span><button class="icon-button" aria-label="Refresh" data-branch-compare-refresh="true">${icon("refresh-cw")}</button><button class="icon-button" aria-label="Show Commit Details">${icon("eye")}</button></div>${fileHistoryColumns()}<div class="history-rows">${rows}</div></div><div class="history-detail-pane"><div class="commit-detail">${head ? `<h3>${escapeHtml(head.subject)}</h3><div>${escapeHtml(head.hash)} · ${escapeHtml(head.author)} · ${escapeHtml(head.date)}</div>` : `<p class="commit-meta">Select a commit to view changes</p>`}</div></div></div></section>`;
 }
 
 function fileHistoryTool() {
@@ -4991,7 +4991,7 @@ function fileHistoryTool() {
     { hash: "commit-3", date: "2026/8/27 19:02", subject: "docs: 补阶段五验收记录", author: "I49", authorEmail: "i49@example.com", committerName: "build-bot", committerEmail: "build@example.invalid" },
   ];
   const rows = sampleRows.map((commit, index) => `<div class="history-row${index === 0 ? " selected" : ""}"><span>${escapeHtml(commit.hash)}</span><span>${escapeHtml(commit.date)}</span>${historyAuthorCell(commit)}<span>${escapeHtml(commit.subject)}</span></div>`).join("");
-  return `<section class="bottom-tool"><div class="bottom-header"><span class="bottom-title">Git</span><a class="tool-tab" href="git-history.html">Log</a><button class="tool-tab active">History: product-spec.md</button><span class="grow"></span><button class="icon-button">${icon("ellipsis-vertical")}</button><button class="icon-button">${icon("minus")}</button></div><div class="history-tool-content"><div class="history-list-pane"><div class="history-toolbar"><span>Branch: HEAD</span><button class="icon-button">${icon("x")}</button><span class="toolbar-separator"></span><button class="icon-button">${icon("refresh-cw")}</button><button class="icon-button">${icon("git-compare-arrows")}</button><button class="icon-button">${icon("expand-all")}</button><button class="icon-button">${icon("eye")}</button></div>${fileHistoryColumns()}<div class="history-rows">${rows}</div></div><div class="history-detail-pane">${diffView(true, new URLSearchParams(location.search).get("history-state") || "ready", false, true)}</div></div></section>`;
+  return `<section class="bottom-tool"><div class="bottom-header"><span class="bottom-title">Git</span><a class="tool-tab" href="git-history.html">Log</a><button class="tool-tab active">History: product-spec.md</button><span class="grow"></span><button class="icon-button" data-tool-hide="bottom" aria-label="Hide Git" title="Hide Git">${icon("minus")}</button></div><div class="history-tool-content"><div class="history-list-pane"><div class="history-toolbar"><span>Branch: HEAD</span><button class="icon-button">${icon("x")}</button><span class="toolbar-separator"></span><button class="icon-button">${icon("refresh-cw")}</button><button class="icon-button">${icon("git-compare-arrows")}</button><button class="icon-button">${icon("expand-all")}</button><button class="icon-button">${icon("eye")}</button></div>${fileHistoryColumns()}<div class="history-rows">${rows}</div></div><div class="history-detail-pane">${diffView(true, new URLSearchParams(location.search).get("history-state") || "ready", false, true)}</div></div></section>`;
 }
 
 function terminalTool() {
@@ -4999,14 +4999,14 @@ function terminalTool() {
   if (live) {
     const tabs = typeof window.__augitTerminalTabsMarkup === "function" ? window.__augitTerminalTabsMarkup() : "";
     const loading = !live.terminalTabs || live.terminalTabs.length === 0;
-    return `<section class="bottom-tool terminal-tool"><div class="bottom-header terminal-header"><span class="bottom-title terminal-title">Terminal</span>${tabs}<span class="grow"></span><button class="icon-button terminal-more" aria-label="More Actions">${icon("ellipsis-vertical")}</button><button class="icon-button terminal-hide" aria-label="Hide Terminal">${icon("minus")}</button></div><div class="terminal-view" aria-busy="${loading}"></div></section>`;
+    return `<section class="bottom-tool terminal-tool"><div class="bottom-header terminal-header"><span class="bottom-title terminal-title">Terminal</span>${tabs}<span class="grow"></span><button class="icon-button terminal-more" aria-label="More Actions">${icon("ellipsis-vertical")}</button><button class="icon-button terminal-hide" data-tool-hide="bottom" aria-label="Hide Terminal">${icon("minus")}</button></div><div class="terminal-view" aria-busy="${loading}"></div></section>`;
   }
   const loading = new URLSearchParams(location.search).get("terminal-state") === "loading";
   const shell = "Windows PowerShell";
   const name = `Local${loading ? " · Starting…" : ""}`;
   const output = loading ? "" : `<div><span class="terminal-prompt">PS </span><span class="terminal-path">D:\\github\\Augit</span>&gt; <span class="terminal-command">dotnet test Augit.slnx -c Release</span></div><div>Passed! - Failed: 0, Passed: 183, Skipped: 0, Total: 183</div><div><span class="terminal-prompt">PS </span><span class="terminal-path">D:\\github\\Augit</span>&gt; <span class="terminal-command">git status --short</span></div><div class="file-status-modified"> M docs/product-spec.md</div><div class="file-status-modified"> M src/Augit.App/NativeGitPanel.cs</div><div><span class="terminal-prompt">PS </span><span class="terminal-path">D:\\github\\Augit</span>&gt; <span class="terminal-command">_</span></div>`;
   const tabs = `<div class="terminal-tabstrip" role="tablist" aria-label="Terminals"><span class="terminal-tab active" data-session-tab="terminal-static"><button type="button" class="terminal-session" data-terminal-activate="terminal-static" title="${shell}${loading ? " · Starting…" : ""}" aria-label="Local terminal: ${shell}">${name}</button><button type="button" class="icon-button terminal-session-close" data-terminal-close="terminal-static" aria-label="Close Terminal">${icon("close-small")}</button></span><button type="button" class="icon-button terminal-add" data-terminal-add aria-label="New Terminal">${icon("plus")}</button><button type="button" class="icon-button terminal-add-menu" data-terminal-add-menu aria-label="Terminal Shells">${icon("chevron-down")}</button></div>`;
-  return `<section class="bottom-tool terminal-tool"><div class="bottom-header terminal-header"><span class="bottom-title terminal-title">Terminal</span>${tabs}<span class="grow"></span><button class="icon-button terminal-more" aria-label="More Actions">${icon("ellipsis-vertical")}</button><button class="icon-button terminal-hide" aria-label="Hide Terminal">${icon("minus")}</button></div><div class="terminal-view" aria-busy="${loading}">${output}</div></section>`;
+  return `<section class="bottom-tool terminal-tool"><div class="bottom-header terminal-header"><span class="bottom-title terminal-title">Terminal</span>${tabs}<span class="grow"></span><button class="icon-button terminal-more" aria-label="More Actions">${icon("ellipsis-vertical")}</button><button class="icon-button terminal-hide" data-tool-hide="bottom" aria-label="Hide Terminal">${icon("minus")}</button></div><div class="terminal-view" aria-busy="${loading}">${output}</div></section>`;
 }
 
 // IntelliJ 通知图标（24×24 源文件，`platform/icons/src/general/notification*.svg`）：

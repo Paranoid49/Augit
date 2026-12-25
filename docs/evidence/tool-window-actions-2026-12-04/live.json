@@ -1,0 +1,57 @@
+{
+  "platform": "10.0.26300",
+  "executable": "D:\\github\\Augit\\src\\Augit.Shell\\bin\\Debug\\net10.0-windows\\win-x64\\Augit.exe",
+  "webRoot": "D:/github/Augit/web",
+  "note": "真实 WebView2 工具窗口隐藏与恢复；历史变体使用受控布局。",
+  "samples": [
+    {
+      "tool": "project",
+      "restored": true,
+      "sameEditor": true,
+      "terminalUnchanged": true,
+      "deadMore": 0
+    },
+    {
+      "tool": "commit",
+      "restored": true,
+      "sameEditor": true,
+      "terminalUnchanged": true,
+      "deadMore": 0
+    },
+    {
+      "tool": "git",
+      "restored": true,
+      "sameEditor": true,
+      "terminalUnchanged": true,
+      "deadMore": 0
+    },
+    {
+      "tool": "file-history",
+      "restored": true,
+      "sameEditor": true,
+      "terminalUnchanged": true,
+      "deadMore": 0
+    },
+    {
+      "tool": "branch-compare",
+      "restored": true,
+      "sameEditor": true,
+      "terminalUnchanged": true,
+      "deadMore": 0
+    },
+    {
+      "tool": "terminal",
+      "restored": true,
+      "sameEditor": true,
+      "terminalUnchanged": true,
+      "deadMore": 0
+    }
+  ],
+  "liveDataSha256": "66da464ed6b1fa5b2065f03d90470ca940a9206ddd502c9ab726f420ec24b02b",
+  "port": 61817,
+  "pid": 18884,
+  "errors": [],
+  "exitCode": 0,
+  "survivors": [],
+  "temporaryRemoved": true
+}

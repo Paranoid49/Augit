@@ -639,3 +639,7 @@ Augit 的两条分隔条都在"尾组件"侧，但增量方向相反，此前用
 | `StripeToolbar.Button.size` 等键的 expUI 覆盖 | expUI Light/Dark 未覆盖，取 JBUI 默认值；不排除产品级主题文件另设 |
 | `ToolWindowLayoutProfileMigrationHelper` 的「多种档案」 | 迁移助手只有一套版本化逻辑；「档案种类」体现在 `ProjectFrameToolWindowLayoutService` bean 与 `ToolWindowLayoutProfileProvider` 扩展两个来源，以及 `SEED_ONLY`/`FORCE_ONCE` 两种应用模式 |
 | `ide.new.tool.window.resize.area.height` | 注册表值 13，代码内兜底默认 14，范围 1..26；实际生效值应为 13 |
+
+## 2026-12-04 标题隐藏动作修复
+
+[工具窗口标题动作修复记录](../tool-window-actions-2026-12-04.md)：删除无功能占位；13 个模板隐藏按钮显式路由；六类工具共用确定的隐藏动作。验证边界与前后哈希见记录。
