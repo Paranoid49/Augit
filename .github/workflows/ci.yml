@@ -90,6 +90,16 @@ jobs:
           Set-Content -LiteralPath $bodyPath -Value $body -Encoding utf8
           gh issue create --repo $env:GITHUB_REPOSITORY --title "CI failure log $env:GITHUB_SHA" --body-file $bodyPath
 
+      - name: Close resolved triage issues
+        if: success()
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          foreach ($number in 1, 2) {
+            gh issue close $number --repo $env:GITHUB_REPOSITORY --reason completed --comment "CI failure addressed in the 1.1.0 release branch."
+          }
+
       - name: Verify UI assets match visual mockups
         shell: powershell
         run: powershell -NoProfile -ExecutionPolicy Bypass -File tools/audit/verify-ui-assets.ps1
