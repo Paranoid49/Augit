@@ -8,7 +8,6 @@ use augit_core::documents::{
     DocumentKind, DocumentLimits, DocumentLineEndings, DocumentReadStatus, DocumentTextEncoding,
 };
 use augit_infrastructure::documents::ReadOnlyDocumentService;
-use augit_infrastructure::files::path_util;
 use tempfile::tempdir;
 
 fn write_bytes(dir: &Path, name: &str, bytes: &[u8]) -> PathBuf {

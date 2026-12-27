@@ -94,11 +94,18 @@ pub fn paths_equal(left: &str, right: &str) -> bool {
     let (Some(left), Some(right)) = (absolute_pathbuf(left), absolute_pathbuf(right)) else {
         return false;
     };
+    // Git 与 Windows API 通常返回账户长路径（如 runneradmin），而临时目录参数可能仍是
+    // 8.3 短名（如 RUNNER~1）。两侧都存在时先解析为同一真实路径再比较，避免把同一个
+    // 工作树误判为未登记；任一侧不存在时退回词法比较，保留对失效 Worktree 的判断能力。
+    let (left, right) = match (std::fs::canonicalize(&left), std::fs::canonicalize(&right)) {
+        (Ok(left), Ok(right)) => (left, right),
+        _ => (left, right),
+    };
     let left = left.to_string_lossy();
     let right = right.to_string_lossy();
-    let left = left.trim_end_matches(['/', '\\']);
-    let right = right.trim_end_matches(['/', '\\']);
-    left.eq_ignore_ascii_case(right)
+    let left = left.trim_end_matches(['/', '\\']).to_lowercase();
+    let right = right.trim_end_matches(['/', '\\']).to_lowercase();
+    left == right
 }
 
 /// 自然文件名排序：数字段按数值与位数比较，文本段忽略大小写，最后按完整路径破平。

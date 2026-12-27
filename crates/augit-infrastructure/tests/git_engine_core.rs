@@ -310,9 +310,10 @@ fn git_repository_inspect_handles_nested_separate_git_dir_bare_and_worktree() {
     assert!(inspected.is_success, "{:?}", inspected.error_message);
     let snapshot = inspected.repository.unwrap();
     assert_eq!(snapshot.kind, GitRepositoryKind::WorkingTree);
+    // Windows 可能把临时目录的 8.3 短名与 Git 返回的账户长名视为同一路径；比较真实路径。
     assert_eq!(
-        snapshot.repository_root.as_deref(),
-        Some(root.to_string_lossy().as_ref())
+        fs::canonicalize(snapshot.repository_root.as_deref().unwrap()).unwrap(),
+        fs::canonicalize(&root).unwrap()
     );
     assert_eq!(snapshot.workspace_path, nested.to_string_lossy());
     assert!(snapshot
