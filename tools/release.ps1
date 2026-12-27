@@ -42,16 +42,13 @@ function Copy-DistributionDocuments {
         Copy-Item -LiteralPath $source -Destination (Join-Path $destination ([System.IO.Path]::GetFileName($documentName)))
     }
 
-    # 旧版由 NuGet 包分发的 WebView2 许可证仍随包保留；Rust 绑定本身为 MIT。
-    $webViewLicenseRoot = Join-Path $env:USERPROFILE '.nuget\packages\microsoft.web.webview2\1.0.3650.58'
+    # 系统 WebView2 运行时与迁移对照期的许可证文本从仓库内固定副本随包分发；
+    # 不读取构建机上的 NuGet 缓存，保证干净检出（CI runner）也能复现同一发布包。
     foreach ($pair in @(
-        @('LICENSE.txt', 'licenses\Microsoft.Web.WebView2-LICENSE.txt'),
-        @('NOTICE.txt', 'licenses\Microsoft.Web.WebView2-NOTICE.txt')
+        @('licenses\Microsoft.Web.WebView2-LICENSE.txt', 'licenses\Microsoft.Web.WebView2-LICENSE.txt'),
+        @('licenses\Microsoft.Web.WebView2-NOTICE.txt', 'licenses\Microsoft.Web.WebView2-NOTICE.txt')
     )) {
-        $source = Join-Path $webViewLicenseRoot $pair[0]
-        if (Test-Path -LiteralPath $source -PathType Leaf) {
-            Copy-Item -LiteralPath $source -Destination (Join-Path $Root $pair[1])
-        }
+        Copy-Item -LiteralPath (Join-Path $repositoryRoot $pair[0]) -Destination (Join-Path $Root $pair[1])
     }
 }
 
