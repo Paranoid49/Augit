@@ -13,7 +13,6 @@ on:
 
 permissions:
   contents: read
-  issues: write
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -73,16 +72,6 @@ jobs:
             Get-Content -LiteralPath $log -Tail 300 | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
             '```' | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
             exit $code
-          }
-
-      - name: Close resolved triage issues
-        if: success()
-        shell: pwsh
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          foreach ($number in 1, 2, 3) {
-            gh issue close $number --repo $env:GITHUB_REPOSITORY --reason completed --comment "CI failure addressed in the 1.1.0 release branch."
           }
 
       - name: Verify UI assets match visual mockups
