@@ -87,10 +87,21 @@ jobs:
           git config --global init.defaultBranch master
 
       - name: Run Rust tests (Release)
+        shell: pwsh
         env:
           # 托管 runner 的 FileSystemWatcher 延迟不代表产品路径；本地默认仍断言 500ms。
           AUGIT_WATCHER_BUDGET_MS: '1500'
-        run: cargo test --workspace --release --locked -- --skip terminal_conpty
+        run: |
+          $log = Join-Path $env:RUNNER_TEMP 'rust-test.log'
+          cargo test --workspace --release --locked -- --skip terminal_conpty 2>&1 | Tee-Object -FilePath $log
+          $code = $LASTEXITCODE
+          if ($code -ne 0) {
+            "## Rust test failures" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
+            '```text' | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
+            Get-Content -LiteralPath $log -Tail 300 | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
+            '```' | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
+            exit $code
+          }
 
       - name: Verify UI assets
         shell: powershell

@@ -62,7 +62,16 @@ jobs:
           AUGIT_WATCHER_BUDGET_MS: '1500'
         run: |
           # 托管 runner 没有真实交互式控制台，跳过 3 个 ConPTY 集成用例；本地与实机照常运行。
-          cargo test --workspace --release --locked -- --skip terminal_conpty
+          $log = Join-Path $env:RUNNER_TEMP 'rust-test.log'
+          cargo test --workspace --release --locked -- --skip terminal_conpty 2>&1 | Tee-Object -FilePath $log
+          $code = $LASTEXITCODE
+          if ($code -ne 0) {
+            "## Rust test failures" | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
+            '```text' | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
+            Get-Content -LiteralPath $log -Tail 300 | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
+            '```' | Out-File -FilePath $env:GITHUB_STEP_SUMMARY -Append -Encoding utf8
+            exit $code
+          }
 
       - name: Verify UI assets match visual mockups
         shell: powershell
