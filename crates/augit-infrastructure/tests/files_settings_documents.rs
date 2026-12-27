@@ -300,9 +300,10 @@ fn file_symlink_to_fixed_local_outside_target_is_readable_but_broken_link_is_rej
     let result = ReadOnlyDocumentService::read(&workspace, &link);
     assert_eq!(result.status, DocumentReadStatus::TextReady);
     assert_eq!(result.text.as_deref(), Some("symlink target content"));
+    // Windows 可能把临时目录的 8.3 短名解析成账户长名；两边都 canonicalize 后比较真实目标。
     assert_eq!(
-        PathBuf::from(&result.resolved_path),
-        path_util::full_path(&target).unwrap()
+        fs::canonicalize(&result.resolved_path).unwrap(),
+        fs::canonicalize(&target).unwrap()
     );
 
     let broken = workspace.join("broken-link.txt");
