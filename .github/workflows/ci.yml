@@ -75,28 +75,13 @@ jobs:
             exit $code
           }
 
-      - name: Publish failed test tail for diagnosis
-        if: failure()
-        shell: pwsh
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          $log = Join-Path $env:RUNNER_TEMP 'rust-test.log'
-          if (-not (Test-Path -LiteralPath $log)) { exit 0 }
-          $tail = (Get-Content -LiteralPath $log -Tail 800) -join "`n"
-          if ($tail.Length -gt 60000) { $tail = $tail.Substring($tail.Length - 60000) }
-          $bodyPath = Join-Path $env:RUNNER_TEMP 'ci-failure-body.md'
-          $body = "Run: $env:GITHUB_SERVER_URL/$env:GITHUB_REPOSITORY/actions/runs/$env:GITHUB_RUN_ID`n`n``````text`n$tail`n```````n"
-          Set-Content -LiteralPath $bodyPath -Value $body -Encoding utf8
-          gh issue create --repo $env:GITHUB_REPOSITORY --title "CI failure log $env:GITHUB_SHA" --body-file $bodyPath
-
       - name: Close resolved triage issues
         if: success()
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          foreach ($number in 1, 2) {
+          foreach ($number in 1, 2, 3) {
             gh issue close $number --repo $env:GITHUB_REPOSITORY --reason completed --comment "CI failure addressed in the 1.1.0 release branch."
           }
 
