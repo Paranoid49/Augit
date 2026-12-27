@@ -64,7 +64,7 @@ jobs:
         run: |
           # 托管 runner 没有真实交互式控制台，跳过 3 个 ConPTY 集成用例；本地与实机照常运行。
           $log = Join-Path $env:RUNNER_TEMP 'rust-test.log'
-          & cmd.exe /d /s /c "cargo test --workspace --release --locked -- --skip terminal_conpty > `"$log`" 2>&1"
+          & cmd.exe /d /s /c "cargo test --workspace --release --locked --no-fail-fast -- --skip terminal_conpty > `"$log`" 2>&1"
           $code = $LASTEXITCODE
           Get-Content -LiteralPath $log | Out-Host
           if ($code -ne 0) {
@@ -83,7 +83,7 @@ jobs:
         run: |
           $log = Join-Path $env:RUNNER_TEMP 'rust-test.log'
           if (-not (Test-Path -LiteralPath $log)) { exit 0 }
-          $tail = (Get-Content -LiteralPath $log -Tail 400) -join "`n"
+          $tail = (Get-Content -LiteralPath $log -Tail 800) -join "`n"
           if ($tail.Length -gt 60000) { $tail = $tail.Substring($tail.Length - 60000) }
           $bodyPath = Join-Path $env:RUNNER_TEMP 'ci-failure-body.md'
           $body = "Run: $env:GITHUB_SERVER_URL/$env:GITHUB_REPOSITORY/actions/runs/$env:GITHUB_RUN_ID`n`n``````text`n$tail`n```````n"
