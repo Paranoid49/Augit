@@ -11,6 +11,32 @@ use std::path::{Path, PathBuf};
 
 use sha2::{Digest, Sha256};
 
+fn normalized_workspace_path(workspace_path: &str) -> Option<PathBuf> {
+    let absolute = super::paths::absolute_pathbuf(workspace_path)?;
+    Some(
+        std::fs::canonicalize(&absolute)
+            .map(strip_verbatim_prefix)
+            .unwrap_or(absolute),
+    )
+}
+
+#[cfg(windows)]
+fn strip_verbatim_prefix(path: PathBuf) -> PathBuf {
+    let text = path.to_string_lossy();
+    if let Some(rest) = text.strip_prefix(r"\\?\UNC\") {
+        PathBuf::from(format!(r"\\{rest}"))
+    } else if let Some(rest) = text.strip_prefix(r"\\?\") {
+        PathBuf::from(rest)
+    } else {
+        path
+    }
+}
+
+#[cfg(not(windows))]
+fn strip_verbatim_prefix(path: PathBuf) -> PathBuf {
+    path
+}
+
 #[derive(Debug, Clone)]
 pub struct GitTerminalSessions {
     directory: PathBuf,
@@ -35,7 +61,9 @@ impl GitTerminalSessions {
     }
 
     pub fn get_lock_path(&self, workspace_path: &str) -> Option<PathBuf> {
-        let full = super::paths::absolute_pathbuf(workspace_path)?;
+        // 解析 8.3 短名/符号链接别名后再哈希，确保 Git 返回的长路径与临时目录短路径取得同一把锁；
+        // `canonicalize` 的 `\\?\` 前缀在哈希前去掉，保持与 C# 登记文件的命名兼容。
+        let full = normalized_workspace_path(workspace_path)?;
         let text = full.to_string_lossy();
         let normalized = text.trim_end_matches(['/', '\\']).to_uppercase();
         let digest = Sha256::digest(normalized.as_bytes());
@@ -61,7 +89,7 @@ impl GitTerminalSessions {
         }
         let mut file = options.open(&lock_path).ok()?;
         file.set_len(0).ok()?;
-        let full = super::paths::absolute_pathbuf(workspace_path)
+        let full = normalized_workspace_path(workspace_path)
             .map(|path| path.to_string_lossy().into_owned())
             .unwrap_or_else(|| workspace_path.to_owned());
         writeln!(file, "{}\r", std::process::id()).ok()?;

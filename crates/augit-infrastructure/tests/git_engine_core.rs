@@ -357,9 +357,10 @@ fn git_repository_inspect_handles_nested_separate_git_dir_bare_and_worktree() {
         linked_result.error_message
     );
     let linked_snapshot = linked_result.repository.unwrap();
+    // Windows 可能把临时目录的 8.3 短名与 Git 返回的账户长名视为同一路径；比较真实路径。
     assert_eq!(
-        linked_snapshot.repository_root.as_deref(),
-        Some(linked.to_string_lossy().as_ref())
+        fs::canonicalize(linked_snapshot.repository_root.as_deref().unwrap()).unwrap(),
+        fs::canonicalize(&linked).unwrap()
     );
     assert_ne!(
         linked_snapshot.git_directory,
