@@ -2,7 +2,7 @@
 
 本文件记录 Augit 首版直接依赖的用途、运行时成本、替代方案、许可证和移除条件，实际分发时还必须附带依赖原始许可证文本。
 
-已移除的依赖不再列在此处，历史决策见 `docs/architecture.md`。当前技术基线是 C# / .NET 10 原生 Win32 外壳 + WebView2，界面本体为 `web/` 下的 HTML、CSS 和 JavaScript。
+已移除的依赖不再列在此处，历史决策见 `docs/architecture.md`。2026-12-27 起当前技术基线是 Rust 原生 Win32 外壳 + WebView2（`webview2-com` 直接绑定系统运行时），界面本体为 `web/` 下的 HTML、CSS 和 JavaScript。原 C#/.NET 10 实现保留在 `src/` 作迁移对照，不再随 Rust 构建分发。
 
 ## Microsoft.Web.WebView2 1.0.3650.58
 
@@ -61,3 +61,21 @@
 - 替代方案：MSIX 不适合当前可选系统 PATH、资源管理器入口和缺失运行时安装流程；WiX 会增加工具链和安装定义复杂度；自研安装器风险与维护成本更高。
 - 许可证：Inno Setup License；`Tools.InnoSetup` 包的其他支持文件声明为公有领域。
 - 移除条件：不再提供安装版，或者 Windows 官方安装技术能以更低构建与维护成本完整覆盖当前安装行为。
+
+## Rust 直接依赖
+
+下列依赖由 `Cargo.lock` 锁定版本并静态链接进 `Augit.exe`；用途、成本、替代方案与移除条件详见 `docs/rust-rewrite.md` §4。构建机与测试机另需 Rust 工具链（MIT OR Apache-2.0）、MSVC Build Tools 与 Windows SDK（Microsoft 许可）；它们不进入便携包。
+
+| 依赖 | 版本基线 | 用途 | 许可证 |
+| --- | --- | --- | --- |
+| `serde` / `serde_json` | 1.0.230 / 1.0.157 | 设置、Git 模型与桥接 JSON | MIT OR Apache-2.0 |
+| `windows` | 0.62.2 | 最小 Win32/COM API 声明 | MIT OR Apache-2.0 |
+| `webview2-com` / `webview2-com-sys` | 0.39.1 | WebView2 环境、控制器、事件与静态 Loader | MIT |
+| `notify` | 8.2.2 | 工作区与 `.git` 元数据监听 | CC0-1.0 |
+| `regex` | 1.13.2 | 文本规则与更新订阅解析 | MIT OR Apache-2.0 |
+| `chrono` | 0.4.46 | Git 日期解析与本地时间显示 | MIT OR Apache-2.0 |
+| `base64` / `hex` / `sha2` / `p256` | 0.22.1 / 0.4.3 / 0.10.9 / 0.13.2 | 图片 data URL、摘要与更新清单 ECDSA P-256 验签 | MIT OR Apache-2.0；`p256` 为 Apache-2.0 OR MIT |
+| `embed-resource`（仅构建） | 3.0.12 | 嵌入 Windows 图标与版本资源 | MIT |
+| `tempfile`（仅测试） | 3.x | 测试临时目录自动清理 | MIT OR Apache-2.0 |
+
+更新校验使用系统 WinHTTP 与 `%SystemRoot%\System32\tar.exe`，未新增 HTTP 或 ZIP crate。`webview2-com` 不随包提供独立 WebView2 Runtime，运行前提仍是系统 Microsoft Edge WebView2 Runtime；历史 NuGet 包中的 WebView2 Runtime 许可证文本继续随便携包分发。

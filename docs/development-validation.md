@@ -2,6 +2,8 @@
 
 本文规定 Augit 任务的文件读取、基线记录、分批测试、资源清理和提交登记方式。产品行为仍以 `docs/product-spec.md` 为准，技术边界仍以 `docs/architecture.md` 为准，本文不新增产品能力。
 
+> **2026-12-27 Rust 重写后的验证入口**：当前构建与测试以 Cargo 为准，执行 `cargo fmt --all -- --check`、受影响 crate 的 `cargo test`、大模块完成后的 `cargo test --workspace --locked` 和 `cargo clippy --workspace --all-targets --locked`；发布用 `tools/release.ps1` 与 `tools/audit/verify-rust-package.ps1`。下文 dotnet 命令、.NET 进程和 C# 测试计数仅适用于 `src/`、`tests/` 中的历史迁移对照，不再作为当前产品门禁。Rust 依赖安装、构建环境与已知差异见 [Rust 重写说明](rust-rewrite.md)。
+
 ## 1. 修改前的读取顺序
 
 按以下顺序读取；与当前任务无关的模块文档可以在确定影响范围后停止继续展开。

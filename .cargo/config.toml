@@ -1,0 +1,4 @@
+# 便携版不依赖 Visual C++ Redistributable：静态链接 MSVC CRT。
+# 本地与 CI 需先进入对应 MSVC/Windows SDK 的开发者环境（link.exe 与 LIB 可用）。
+[target.x86_64-pc-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static"]

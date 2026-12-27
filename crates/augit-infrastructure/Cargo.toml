@@ -1,0 +1,22 @@
+[package]
+name = "augit-infrastructure"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[dependencies]
+augit-core = { path = "../augit-core" }
+base64.workspace = true
+chrono.workspace = true
+hex.workspace = true
+notify.workspace = true
+p256.workspace = true
+regex.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+windows.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true

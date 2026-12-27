@@ -4,6 +4,22 @@
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-27
+
+### Changed
+
+- 用 Rust 重写原生 Win32 外壳、WebView2 宿主、领域规则、文件/搜索/设置、Git 引擎、ConPTY 终端、自动更新与网页消息桥；`web/` 界面资源与只读产品边界保持不变。Rust 便携包不再依赖 .NET 或 Visual C++ Redistributable，并静态链接 WebView2Loader。
+- `Augit.exe` 嵌入应用图标与 Windows `ProductVersion` 资源；发布脚本、CI、日常启动脚本与架构/验证文档同步迁移至 Cargo 与 Rust。
+
+### Verification
+
+- debug 全量测试 295 通过、0 失败、1 忽略；Release（CI 过滤 ConPTY 实机用例）292 通过、0 失败、1 忽略。
+- 真实外壳完成文档预览、Project/Git Log、Settings 写盘、ConPTY 终端与关闭回收验证；1.1.0 便携包完成内容一致性与真实启动/退出校验。
+
+### Known limitations
+
+- 独立原生 Settings/普通 Modal 子窗本轮使用 DOM 回退；自动更新真实整目录替换重启、Windows 10 22H2 实机与完整大仓库性能验收待后续验证。详见 `docs/release-notes-1.1.0.md` 与 `docs/rust-rewrite.md`。
+
 ## [1.0.3] - 2026-12-25
 
 ### Fixed

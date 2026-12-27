@@ -36,3 +36,7 @@ __pycache__/
 
 # Local scratch (Playwright CDP, temporary update keys).
 .tmp/
+
+# Rust 构建产物与本地覆盖率数据
+/target/
+*.profraw

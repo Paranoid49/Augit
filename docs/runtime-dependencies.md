@@ -1,5 +1,7 @@
 # 运行时依赖锁定基线
 
+> **2026-12-27 Rust 重写说明**：Rust 版不再依赖 .NET Runtime，也不再分发 `Augit.runtimeconfig.json`；下文 `.NET Runtime` 段落仅保留为历史 C# 实现的参考。WebView2 Runtime 要求、xterm/JetBrains Mono/ripgrep 锁定资产继续适用，Rust 依赖登记见 `docs/rust-rewrite.md` 与 `THIRD-PARTY-NOTICES.md`。
+
 本文记录安装版联网安装运行时所使用的锁定基线，统一维护版本、微软官方来源和完整性信息。便携版自 2026-10-26 起为 self-contained，自带 **.NET 10.0.11** Runtime；本文的 .NET 下载流程只用于安装版，WebView2 要求对两种包都适用。
 
 校验日期为 2026-08-27。任何版本或下载地址变更都必须同步更新完整性信息并重新执行启动、预览和发布验证。

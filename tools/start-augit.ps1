@@ -9,7 +9,7 @@
 $ErrorActionPreference = 'Stop'
 $repoRoot = Split-Path $PSScriptRoot -Parent
 $workspacePath = (Resolve-Path -LiteralPath $Workspace).Path
-$executable = Join-Path $repoRoot 'src/Augit.Shell/bin/Debug/net10.0-windows/win-x64/Augit.exe'
+$executable = Join-Path $repoRoot 'target\debug\Augit.exe'
 $webRoot = Join-Path $repoRoot 'web'
 
 # 日常入口沿用默认配置和会话；显式配置路径只供隔离验证或用户指定实例使用。
@@ -38,8 +38,10 @@ if ($AlignAppearance) {
 }
 
 if (-not $SkipBuild) {
-    # 恢复源码可能保留旧时间戳；不能让增量构建误用较新的试验 DLL。
-    & dotnet build (Join-Path $repoRoot 'src/Augit.Shell/Augit.Shell.csproj') --no-restore --no-incremental /nodeReuse:false -v minimal | Out-Host
+    # Rust 重写后使用 Cargo 构建；需要本机已安装 Rust 与 MSVC 工具链。
+    $cargoBin = Join-Path $env:USERPROFILE '.cargo\bin'
+    if (Test-Path -LiteralPath (Join-Path $cargoBin 'cargo.exe')) { $env:Path = "$cargoBin;$env:Path" }
+    & cargo build --manifest-path (Join-Path $repoRoot 'Cargo.toml') -p augit-shell --bin Augit --locked | Out-Host
     if ($LASTEXITCODE -ne 0) { throw '构建失败，未启动旧程序。' }
 }
 if (-not (Test-Path -LiteralPath $executable)) { throw "找不到程序：$executable" }

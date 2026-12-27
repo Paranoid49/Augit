@@ -30,21 +30,23 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Set up .NET
-        uses: actions/setup-dotnet@v4
-        with:
-          global-json-file: global.json
-
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: '24'
 
-      - name: Restore locked dependencies
-        run: dotnet restore Augit.slnx --locked-mode
+      - name: Set up MSVC developer environment
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
 
-      - name: Build Release
-        run: dotnet build Augit.slnx -c Release --no-restore
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+
+      - name: Check Rust formatting
+        run: cargo fmt --all -- --check
 
       - name: Configure Git identity for repository tests
         run: |
@@ -53,43 +55,14 @@ jobs:
           git config --global core.autocrlf false
           git config --global init.defaultBranch master
 
-      - name: Run unit and integration tests
+      - name: Run Rust tests (Release)
         shell: pwsh
         env:
           # 托管 runner 的 FileSystemWatcher 延迟不代表产品路径；本地默认仍断言 500ms。
           AUGIT_WATCHER_BUDGET_MS: '1500'
         run: |
-          # GitHub 托管 Windows runner 没有可供 ConPTY 使用的交互式控制台；
-          # 这 4 个 ConPTY 集成用例在真实桌面（本地/Windows 10 实机）验证。
-          dotnet test Augit.slnx -c Release --no-build --no-restore `
-            --filter "FullyQualifiedName!~ConPtyTerminalSessionTests" `
-            --logger "console;verbosity=normal" `
-            --logger "trx;LogFileName=augit-tests.trx" `
-            --results-directory TestResults
-
-      - name: Summarize failed tests
-        if: failure()
-        shell: pwsh
-        run: |
-          $summary = $env:GITHUB_STEP_SUMMARY
-          "## Failed tests" | Out-File -FilePath $summary -Append -Encoding utf8
-          $found = $false
-          foreach ($file in Get-ChildItem -Path TestResults -Filter *.trx -ErrorAction SilentlyContinue) {
-            [xml]$trx = Get-Content -LiteralPath $file.FullName
-            foreach ($test in $trx.TestRun.Results.UnitTestResult | Where-Object { $_.outcome -eq 'Failed' }) {
-              $found = $true
-              Write-Host "::error title=Failed test::$($test.testName)"
-              "- ``$($test.testName)``" | Out-File -FilePath $summary -Append -Encoding utf8
-              if ($test.Output.ErrorInfo.Message) {
-                '  ```' | Out-File -FilePath $summary -Append -Encoding utf8
-                ($test.Output.ErrorInfo.Message -split "`n" | Select-Object -First 12) |
-                  ForEach-Object { "  $_" } |
-                  Out-File -FilePath $summary -Append -Encoding utf8
-                '  ```' | Out-File -FilePath $summary -Append -Encoding utf8
-              }
-            }
-          }
-          if (-not $found) { "No TRX failure details were available." | Out-File -FilePath $summary -Append -Encoding utf8 }
+          # 托管 runner 没有真实交互式控制台，跳过 3 个 ConPTY 集成用例；本地与实机照常运行。
+          cargo test --workspace --release --locked -- --skip terminal_conpty
 
       - name: Verify UI assets match visual mockups
         shell: powershell

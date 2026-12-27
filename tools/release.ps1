@@ -1,7 +1,7 @@
 ﻿param(
     [string]$OutputDirectory = 'artifacts',
-    [string]$Version = '1.0.3',
-    [string]$RuntimeFrameworkVersion = '10.0.11'
+    [string]$Version = '1.1.0',
+    [string]$CargoTarget = 'x86_64-pc-windows-msvc'
 )
 
 $ErrorActionPreference = 'Stop'
@@ -29,15 +29,29 @@ function Assert-LockedRuntimeAsset {
 function Copy-DistributionDocuments {
     param([string]$Root)
 
-    # 分发产物必须自带用户说明、项目许可证和第三方依赖说明/许可证原文，这些文件不在发布目录里，需要单独复制。
-    foreach ($documentName in @('THIRD-PARTY-NOTICES.md', 'README.md', 'LICENSE')) {
-        Copy-Item -LiteralPath (Join-Path $repositoryRoot $documentName) `
-            -Destination (Join-Path $Root $documentName)
+    foreach ($documentName in @('THIRD-PARTY-NOTICES.md', 'CHANGELOG.md', 'README.md', 'LICENSE', 'docs\rust-rewrite.md', "docs\release-notes-$Version.md")) {
+        $source = Join-Path $repositoryRoot $documentName
+        $destination = if ($documentName.StartsWith('docs\')) {
+            Join-Path $Root 'docs'
+        } else {
+            $Root
+        }
+        if ($documentName.StartsWith('docs\')) {
+            New-Item -ItemType Directory -Force -Path $destination | Out-Null
+        }
+        Copy-Item -LiteralPath $source -Destination (Join-Path $destination ([System.IO.Path]::GetFileName($documentName)))
     }
 
-    $webViewDocumentation = Join-Path $Root 'Microsoft.Web.WebView2.Core.xml'
-    if (Test-Path -LiteralPath $webViewDocumentation) {
-        [System.IO.File]::Delete($webViewDocumentation)
+    # 旧版由 NuGet 包分发的 WebView2 许可证仍随包保留；Rust 绑定本身为 MIT。
+    $webViewLicenseRoot = Join-Path $env:USERPROFILE '.nuget\packages\microsoft.web.webview2\1.0.3650.58'
+    foreach ($pair in @(
+        @('LICENSE.txt', 'licenses\Microsoft.Web.WebView2-LICENSE.txt'),
+        @('NOTICE.txt', 'licenses\Microsoft.Web.WebView2-NOTICE.txt')
+    )) {
+        $source = Join-Path $webViewLicenseRoot $pair[0]
+        if (Test-Path -LiteralPath $source -PathType Leaf) {
+            Copy-Item -LiteralPath $source -Destination (Join-Path $Root $pair[1])
+        }
     }
 }
 
@@ -46,12 +60,6 @@ function Assert-DistributionFiles {
 
     $requiredFiles = @(
         'Augit.exe',
-        'Augit.dll',
-        'Augit.Core.dll',
-        'Augit.Infrastructure.dll',
-        'Augit.deps.json',
-        'Augit.runtimeconfig.json',
-        'native\WebView2Loader.dll',
         'web\index.html',
         'web\src\mockup.js',
         'web\src\mockup.css',
@@ -74,8 +82,11 @@ function Assert-DistributionFiles {
         'licenses\xterm-addon-fit-LICENSE.txt',
         'licenses\JetBrainsMono-OFL.txt',
         'THIRD-PARTY-NOTICES.md',
+        'CHANGELOG.md',
         'README.md',
-        'LICENSE'
+        'LICENSE',
+        'docs\rust-rewrite.md',
+        "docs\release-notes-$Version.md"
     )
     foreach ($relativePath in $requiredFiles) {
         if (-not (Test-Path -LiteralPath (Join-Path $Root $relativePath))) {
@@ -96,25 +107,11 @@ function Assert-DistributionFiles {
     if (@(Get-ChildItem -LiteralPath $Root -Recurse -File -Filter '*.pdb').Count -ne 0) {
         throw "$Label 不应包含调试符号。"
     }
-}
-
-function Assert-SelfContainedPublish {
-    param([string]$Root, [string]$Label)
-
-    foreach ($relativePath in @('coreclr.dll', 'hostfxr.dll', 'hostpolicy.dll')) {
-        if (-not (Test-Path -LiteralPath (Join-Path $Root $relativePath))) {
-            throw "$Label 缺少 self-contained 运行时文件 $relativePath。"
+    $forbidden = @('coreclr.dll', 'hostfxr.dll', 'hostpolicy.dll', 'Augit.runtimeconfig.json')
+    foreach ($name in $forbidden) {
+        if (Test-Path -LiteralPath (Join-Path $Root $name)) {
+            throw "$Label 仍包含旧 .NET 产物 $name。"
         }
-    }
-
-    $runtimeConfig = Get-Content -Raw -Encoding UTF8 (Join-Path $Root 'Augit.runtimeconfig.json') |
-        ConvertFrom-Json
-    $includedFrameworks = @($runtimeConfig.runtimeOptions.includedFrameworks)
-    if (@($includedFrameworks | Where-Object { $_.name -eq 'Microsoft.NETCore.App' }).Count -eq 0) {
-        throw "$Label 必须包含 Microsoft.NETCore.App 运行时。"
-    }
-    if ($runtimeConfig.runtimeOptions.framework) {
-        throw "$Label 不应依赖共享 .NET 框架。"
     }
 }
 
@@ -124,16 +121,21 @@ $outputRoot = if ([System.IO.Path]::IsPathRooted($OutputDirectory)) {
 } else {
     [System.IO.Path]::GetFullPath((Join-Path $repositoryRoot $OutputDirectory))
 }
-$repositoryPrefix = $repositoryRoot.TrimEnd([System.IO.Path]::DirectorySeparatorChar) + [System.IO.Path]::DirectorySeparatorChar
+$repositoryPrefix = $repositoryRoot.TrimEnd([System.IO.Path]::DirectorySeparatorChar) +
+    [System.IO.Path]::DirectorySeparatorChar
 if (-not $outputRoot.StartsWith($repositoryPrefix, [System.StringComparison]::OrdinalIgnoreCase)) {
     throw '发布输出目录必须位于项目目录内。'
 }
 if ($Version -notmatch '^\d+\.\d+\.\d+([-.][0-9A-Za-z.-]+)?$') {
     throw '版本号格式无效。'
 }
-if ($RuntimeFrameworkVersion -notmatch '^\d+\.\d+\.\d+$') {
-    throw 'self-contained 运行时版本号格式无效。'
+
+$cargo = (Get-Command cargo -ErrorAction SilentlyContinue | Select-Object -First 1).Source
+if (-not $cargo) {
+    $fallback = Join-Path $env:USERPROFILE '.cargo\bin\cargo.exe'
+    if (Test-Path -LiteralPath $fallback) { $cargo = $fallback }
 }
+if (-not $cargo) { throw '未找到 cargo，请先安装 Rust stable 与 MSVC Build Tools。' }
 
 $stagingRoot = Join-Path $outputRoot 'staging'
 $portableRoot = Join-Path $stagingRoot 'Augit'
@@ -163,42 +165,36 @@ New-Item -ItemType Directory -Path $packageRoot -Force | Out-Null
 New-Item -ItemType Directory -Path $outputRoot -Force | Out-Null
 
 try {
-    & dotnet restore (Join-Path $repositoryRoot 'Augit.slnx') --locked-mode
-    if ($LASTEXITCODE -ne 0) {
-        throw '解决方案依赖还原失败。'
-    }
+    $env:AUGIT_BUILD_VERSION = $Version
+    & $cargo build --workspace --release --locked --target $CargoTarget
+    if ($LASTEXITCODE -ne 0) { throw 'Rust Release 构建失败。' }
 
-    # 便携版为 self-contained：新电脑不需要预装 .NET 10，解压即可运行。
-    # self-contained 需要 RID 级依赖图，使用独立的 packages.selfcontained.lock.json，避免改写主锁定文件。
-    & dotnet restore (Join-Path $repositoryRoot 'src\Augit.Shell\Augit.Shell.csproj') `
-        -r win-x64 `
-        -p:SelfContained=true `
-        -p:RuntimeFrameworkVersion=$RuntimeFrameworkVersion `
-        --locked-mode `
-        -p:NuGetLockFilePath=packages.selfcontained.lock.json
-    if ($LASTEXITCODE -ne 0) {
-        throw '便携版 self-contained 依赖还原失败。'
+    $builtExecutable = Join-Path $repositoryRoot "target\$CargoTarget\release\Augit.exe"
+    if (-not (Test-Path -LiteralPath $builtExecutable -PathType Leaf)) {
+        throw "未找到 Release 可执行文件：$builtExecutable"
     }
+    Copy-Item -LiteralPath $builtExecutable -Destination (Join-Path $portableRoot 'Augit.exe')
 
-    & dotnet publish (Join-Path $repositoryRoot 'src\Augit.Shell\Augit.Shell.csproj') `
-        -c Release `
-        -r win-x64 `
-        --self-contained true `
-        --no-restore `
-        -p:RuntimeFrameworkVersion=$RuntimeFrameworkVersion `
-        -p:DebugType=None `
-        -p:DebugSymbols=false `
-        -p:Version=$Version `
-        -o $portableRoot
-    if ($LASTEXITCODE -ne 0) {
-        throw 'Augit 便携版发布失败。'
-    }
-
+    $webTarget = Join-Path $portableRoot 'web'
+    Copy-Item -LiteralPath (Join-Path $repositoryRoot 'web') -Destination $webTarget -Recurse
+    $toolsTarget = Join-Path $portableRoot 'tools'
+    $licensesTarget = Join-Path $portableRoot 'licenses'
+    New-Item -ItemType Directory -Force -Path $toolsTarget, $licensesTarget | Out-Null
+    Copy-Item -LiteralPath (Join-Path $repositoryRoot 'tools\ripgrep\win-x64\ripgrep-15.2.0-x86_64-pc-windows-msvc\rg.exe') `
+        -Destination (Join-Path $toolsTarget 'rg.exe')
+    Copy-Item -LiteralPath (Join-Path $repositoryRoot 'tools\ripgrep\win-x64\ripgrep-15.2.0-x86_64-pc-windows-msvc\LICENSE-MIT') `
+        -Destination (Join-Path $licensesTarget 'ripgrep-LICENSE-MIT.txt')
+    Copy-Item -LiteralPath (Join-Path $repositoryRoot 'tools\ripgrep\win-x64\ripgrep-15.2.0-x86_64-pc-windows-msvc\UNLICENSE') `
+        -Destination (Join-Path $licensesTarget 'ripgrep-UNLICENSE.txt')
+    Copy-Item -LiteralPath (Join-Path $repositoryRoot 'tools\xterm\xterm-6.0.0\LICENSE') `
+        -Destination (Join-Path $licensesTarget 'xterm-LICENSE.txt')
+    Copy-Item -LiteralPath (Join-Path $repositoryRoot 'tools\xterm\addon-fit-0.11.0\LICENSE') `
+        -Destination (Join-Path $licensesTarget 'xterm-addon-fit-LICENSE.txt')
+    Copy-Item -LiteralPath (Join-Path $repositoryRoot 'web\vendor\jetbrains-mono\OFL.txt') `
+        -Destination (Join-Path $licensesTarget 'JetBrainsMono-OFL.txt')
     Copy-DistributionDocuments $portableRoot
 
     Assert-DistributionFiles $portableRoot '便携版'
-    Assert-SelfContainedPublish $portableRoot '便携版'
-
     Compress-Archive -LiteralPath $portableRoot -DestinationPath $stagedPortableArchive -CompressionLevel Optimal
 
     $checksumLines = @($stagedPortableArchive) | ForEach-Object {

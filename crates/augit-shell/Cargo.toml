@@ -1,0 +1,32 @@
+[package]
+name = "augit-shell"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+
+[lib]
+name = "augit_shell"
+path = "src/lib.rs"
+
+[[bin]]
+name = "Augit"
+path = "src/main.rs"
+
+[dependencies]
+augit-core = { path = "../augit-core" }
+augit-infrastructure = { path = "../augit-infrastructure" }
+base64.workspace = true
+chrono.workspace = true
+hex.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+webview2-com.workspace = true
+windows.workspace = true
+
+[build-dependencies]
+embed-resource.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true

@@ -1,26 +1,28 @@
 # Augit
 
 [![CI](https://github.com/Paranoid49/Augit/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Paranoid49/Augit/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/Paranoid49/Augit?label=release)](https://github.com/Paranoid49/Augit/releases/tag/v1.0.3)
+[![Release](https://img.shields.io/github/v/release/Paranoid49/Augit?label=release)](https://github.com/Paranoid49/Augit/releases/tag/v1.1.0)
 
 Augit 是面向「代码由外部 AI、脚本或人工修改」这一协作方式的轻量 Windows 只读项目查看器与 Git 图形工具。开发者在 Augit 中浏览项目、检查变化并执行 Git 操作；Augit 不接入 AI，也不提供普通代码编辑和保存。
 
-本源码对应 **Augit 1.0.3 正式版**，修复工具窗口标题的隐藏动作：Project、Commit、Git 日志、文件历史、分支比较与 Terminal 的横线按钮始终隐藏所在区域，再次点击工具轨恢复原工具；移除标题与 JSON 工具栏中没有实际动作的三点占位。同时包含1.0.2的项目文件定位与1.0.1的性能优化。发布状态、下载与验证边界见[1.0.3 发布说明](https://github.com/Paranoid49/Augit/releases/tag/v1.0.3)。本 README 随便携包分发；实际版本以 ProductVersion 为准。
+本源码对应 **Augit 1.1.0 正式版**：这是 Augit 完成 Rust 重写后的首个版本。原生 Win32 外壳、文档与搜索、Git、ConPTY 终端、设置/更新和消息桥均由 Rust 实现（`crates/augit-core`、`crates/augit-infrastructure`、`crates/augit-shell`）；界面仍由 `web/` 的 HTML/CSS/JS 与系统 WebView2 承载，只读边界、产品能力与网页消息协议保持既有行为。版本变更见 [1.1.0 发布说明](docs/release-notes-1.1.0.md) 与 [CHANGELOG.md](CHANGELOG.md)。
+
+原 C# 1.0.3 实现保留在 `src/`、`tests/` 作为迁移对照，不再参与构建与发布。Rust 版的验证范围、依赖登记与尚未移植的原生窗口合成差异见 [Rust 重写说明](docs/rust-rewrite.md)。
 
 ## 下载与运行（无需从源码构建）
 
 | 方式 | 下载 | 适合场景 |
 | --- | --- | --- |
-| 便携版 | [Augit-1.0.3-win-x64-portable.zip](https://github.com/Paranoid49/Augit/releases/download/v1.0.3/Augit-1.0.3-win-x64-portable.zip) | 解压即用；不需要管理员权限和 .NET 安装；大小与哈希见发布页及校验和 |
-| 校验和 | [SHA256SUMS.txt](https://github.com/Paranoid49/Augit/releases/download/v1.0.3/SHA256SUMS.txt) | 下载后核对文件完整性 |
+| 便携版 | [Augit-1.1.0-win-x64-portable.zip](https://github.com/Paranoid49/Augit/releases/download/v1.1.0/Augit-1.1.0-win-x64-portable.zip) | 解压即用；不需要管理员权限、.NET 或 VC++ 运行库；大小与哈希见发布页及校验和 |
+| 校验和 | [SHA256SUMS.txt](https://github.com/Paranoid49/Augit/releases/download/v1.1.0/SHA256SUMS.txt) | 下载后核对文件完整性 |
 
-发布页：<https://github.com/Paranoid49/Augit/releases/tag/v1.0.3>
+发布页：<https://github.com/Paranoid49/Augit/releases/tag/v1.1.0>
 
 变更记录：<https://github.com/Paranoid49/Augit/blob/main/CHANGELOG.md>
 自动更新与签名说明：[docs/auto-update.md](https://github.com/Paranoid49/Augit/blob/main/docs/auto-update.md)
 
-- 只发布 self-contained 便携 zip，不提供安装器；解压后直接运行 `Augit.exe`。
-- 便携包自带 .NET 10 Runtime，不写系统 PATH、不添加资源管理器菜单，也不会安装或修改共享运行时；仅 WebView2 Runtime 需要系统已有。
+- 只发布自包含便携 zip，不提供安装器；解压后直接运行 `Augit.exe`。
+- 1.1.0 Rust 便携包不依赖 .NET 或 Visual C++ Redistributable，不写系统 PATH、不添加资源管理器菜单，也不会安装或修改共享运行时；仅 WebView2 Runtime 需要系统已有。
 - 设置和会话保存在 `%LOCALAPPDATA%\Augit`；替换程序目录不会丢失设置。
 - 支持应用内自动更新：下载并校验签名清单后，由用户确认重启替换；不静默升级。
 - **未做代码签名**：Augit 可执行文件没有 Augit 自身 Authenticode 签名，Windows SmartScreen 可能提示「未知发布者」。更新清单另有独立 ECDSA 签名；如不放心，请先核对 `SHA256SUMS.txt`。
@@ -28,13 +30,21 @@ Augit 是面向「代码由外部 AI、脚本或人工修改」这一协作方�
 ## 系统要求
 
 - Windows 10 22H2 x64 或 Windows 11 x64。不支持 32 位、ARM64、Windows Server、Windows 预览版、网络共享目录和远程文件系统。
-- **便携版**：自带 .NET 10 Runtime（self-contained），**不需要预装 .NET**；只需系统已有 Microsoft Edge WebView2 Runtime。
+- **Rust 构建的便携版（1.1.0）**：自带静态链接的 C 运行库，不需要 .NET 或 Visual C++ Redistributable；只需系统已有 Microsoft Edge WebView2 Runtime。历史 1.0.3 官方包仍自带 .NET 10 Runtime。
 - Microsoft Edge WebView2 Runtime（Evergreen）。主界面本身由 WebView2 承载，缺少时无法加载界面。
 - 使用 Git 功能时需要 Git for Windows 2.40 或更高版本。Augit 不捆绑 Git，优先使用设置中指定的 `git.exe`，否则使用系统 `PATH` 中的 Git。
 
 ## 验证状态
 
-本版本已在以下真实机器上完成便携运行验证；未验证项不写成已通过：
+### 1.1.0 Rust 重写版（2026-12-27）
+
+- **Windows 11 x64（build 26300）**：本机干净构建的 debug 全量测试 295 通过、0 失败、1 个联网冒烟忽略；Release 测试（过滤 3 个托管 CI 无交互控制台的 ConPTY 用例）292 通过、0 失败、1 忽略。真实外壳验证了 Markdown 文档读取与预览、Project 树、Git Log、Settings 写盘、ConPTY PowerShell 终端、窗口关闭回收，便携包真实启动/关闭与内容校验 PASS。原始记录见 [Rust 重写说明](docs/rust-rewrite.md)。
+- **尚未验证**：Windows 10 22H2 实机、独立原生 Settings/模态子窗（当前使用 DOM 回退）、自动更新的真实整目录替换重启、Windows 多显示器物理拔插、10 万文件/提交与完整性能/内存验收。
+- 1.1.0 本地便携包与校验和由 `tools/release.ps1 -Version 1.1.0` 生成；正式发布资产以对应 GitHub Release 与 `SHA256SUMS.txt` 为准。
+
+### 历史 1.0.x C# 版本记录
+
+以下记录属于 C# 实现的历史 1.0.x 版本，不代表 1.1.0 Rust 版的实机验证范围；未验证项不写成已通过：
 
 - **Windows 11 x64**：主界面、便携包、屏幕阅读器与性能基线；2026-11-29 确认 `rc.17→rc.18` 与 `rc.18→1.0.0` 公开升级完成。
 - **Windows 10 22H2 x64（`10.0.19045.6456`）**：双显示器、真实鼠标跨屏拖动、混合 DPI 启动、100%/125%/150%/175%/200% 缩放、负坐标显示器布局、模拟显示器热插拔和深色窄窗已验证。用户于 2026-11-28 确认在公司 Windows 10 22H2 实机连续运行多个 rc 版本，并完成 `rc.16→rc.17` 公开升级；2026-11-29 确认同一实机 `rc.17→rc.18` 与 `rc.18→1.0.0` 公开升级均完成。验证记录见 [`docs/win10-22h2-multimonitor-dpi-fixes-2026-10-26.md`](https://github.com/Paranoid49/Augit/blob/main/docs/win10-22h2-multimonitor-dpi-fixes-2026-10-26.md)。
@@ -55,8 +65,8 @@ Augit 是面向「代码由外部 AI、脚本或人工修改」这一协作方�
 
 ## 便携版：解压即用
 
-- 把 `Augit-1.0.3-win-x64-portable.zip` 解压到任意本地目录，运行其中的 `Augit.exe`。
-- 便携版已内置 .NET 10 Runtime（self-contained），新电脑无需预装 .NET；不写入系统 PATH，不添加资源管理器菜单，也不会安装或修改共享运行时。
+- 把 `Augit-1.1.0-win-x64-portable.zip` 解压到任意本地目录，运行其中的 `Augit.exe`。
+- 1.1.0 Rust 便携版静态链接 C 运行库，新电脑无需预装 .NET 或 Visual C++ Redistributable；不写入系统 PATH，不添加资源管理器菜单，也不会安装或修改共享运行时。
 - 首次启动没有可用最近目录时显示「Open Workspace」启动页，不会把 `Augit.exe` 所在的发布目录当成项目；请通过「打开目录」选择真实工作区。
 - 仍需系统已有 Microsoft Edge WebView2 Runtime。缺少 WebView2 时 Augit 会明确提示缺失项，并给出微软官方下载入口；补齐后重新运行即可。
 - 设置保存在 `%LOCALAPPDATA%\Augit`；不会向被浏览的仓库写入工具配置。
@@ -87,8 +97,9 @@ Augit 是面向「代码由外部 AI、脚本或人工修改」这一协作方�
 
 ## 已知限制
 
-以下限制与 1.0.0 的实际验证状态一致；未验证项不写成已通过。
+以下限制与 1.1.0 的实际验证状态一致；历史 1.0.x 条目保留用于说明现有前端与产品的已知边界，未验证项不写成已通过。
 
+- **Rust 重写当前边界**：独立原生 Settings/普通模态子窗尚未移植，前端使用 DOM 内设置/模态回退；自动更新的真实整目录替换重启未做端到端验证；Rust 版当前只在 Windows 11 x64（build 26300）实机验证，Windows 10 22H2 未验证。详细记录见 [Rust 重写说明](docs/rust-rewrite.md)。
 - **未做 Authenticode 代码签名**：Augit 可执行文件没有 Augit 自身代码签名，Windows SmartScreen 可能显示未知发布者提示；自动更新清单使用独立的 ECDSA 签名。
 - **干净虚拟机与真实缺少 WebView2 的流程未实测**：便携包真实启动已验证，但真实缺少 WebView2 的机器和干净虚拟机没有条件复验。
 - **三块及以上显示器、物理拔插显示器未验证**：双显示器、负坐标和软件模拟热插拔已通过；三屏与物理拔线已由用户移出本次验收范围。
@@ -104,22 +115,27 @@ Augit 是面向「代码由外部 AI、脚本或人工修改」这一协作方�
 
 ## 从源码构建
 
+需要 Rust stable（最低 1.82）、MSVC C++ Build Tools 与 Windows SDK；执行 cargo 的终端需已进入 x64 MSVC 开发者环境。Rust 版不需要 .NET SDK。
+
 ```powershell
-dotnet restore Augit.slnx --locked-mode
-dotnet build Augit.slnx -c Release
-dotnet test Augit.slnx -c Release --no-build
-powershell -NoProfile -File .\tools\release.ps1 -Version <版本> -OutputDirectory artifacts\<版本输出目录>
+cargo test --workspace --locked
+cargo build --release --locked -p augit-shell --bin Augit
+powershell -NoProfile -File .\tools\release.ps1 -Version 1.1.0 -OutputDirectory artifacts\rust-1.1.0
+powershell -NoProfile -File .\tools\audit\verify-rust-package.ps1 `
+  -PortableZip artifacts\rust-1.1.0\Augit-1.1.0-win-x64-portable.zip `
+  -OutDir artifacts\rust-verify-1.1.0 -ExpectedVersion 1.1.0 -SkipLaunch
 ```
 
-发布脚本从锁定依赖还原开始，生成 win-x64、**self-contained 的便携压缩包**，校验必需文件、第三方许可证、无 PDB 和 self-contained 运行时，并在结束前清理发布暂存目录。self-contained 发布使用独立的 `packages.selfcontained.lock.json`，不改写主 `packages.lock.json`。若还原时无法访问 NuGet 源（离线环境），可追加 `-p:NuGetAudit=false` 跳过漏洞审计。
+发布脚本执行锁定依赖的 Release 构建，把 `Augit.exe`、`web/`、随包 `tools/rg.exe`、许可证和说明文档打包为 win-x64 便携 zip，校验文件清单、哈希、无 PDB 与无旧 .NET 产物后清理暂存目录。原 `dotnet` 构建脚本与 `Augit.slnx` 只服务 C# 迁移对照。
 
 发布与 CI 流程见 [`docs/releasing.md`](https://github.com/Paranoid49/Augit/blob/main/docs/releasing.md)。
 
 ## 项目结构
 
-- `src/Augit.Core`：领域模型与纯逻辑（文档分类、Git 模型与补丁解析、路径规则）。
-- `src/Augit.Infrastructure`：Win32 互操作与外部程序集成（Git 命令、工作区文件、ripgrep、ConPTY、设置存储）。
-- `src/Augit.Shell`：原生 Win32 外壳 + WebView2 渲染层；界面由 `web` 目录的网页资源渲染。
+- `crates/augit-core`：Rust 领域模型与纯逻辑（文档分类、JSON、Git 模型与补丁解析、路径规则、搜索模型）。
+- `crates/augit-infrastructure`：Rust 本机能力（文档/目录、设置、Git、ripgrep、Win32 互操作、ConPTY、更新）。
+- `crates/augit-shell`：Rust 原生 Win32 外壳 + WebView2 宿主、消息桥与各能力域处理器。
+- `src/`、`tests/`：原 C# 实现与测试，仅作迁移对照，不参与 Rust 构建。
 - `web`：界面资源（HTML/CSS/JS），与 `docs/ux-mockups` 共用同一套样式与场景脚本。
 - `docs`：产品规格、架构、UX/设计规范、验收证据与各专项记录。
 - `tools`：发布脚本、更新签名、真实像素采集和界面审计工具。

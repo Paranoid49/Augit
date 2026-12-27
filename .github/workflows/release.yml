@@ -11,7 +11,7 @@ on:
       version:
         description: '版本号（例如 1.0.0 或 1.0.1-rc.1）'
         required: true
-        default: '1.0.0'
+        default: '1.1.0'
         type: string
       publish:
         description: '构建通过后创建或更新 GitHub Release'
@@ -46,15 +46,18 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Set up .NET
-        uses: actions/setup-dotnet@v4
-        with:
-          global-json-file: global.json
-
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: '24'
+
+      - name: Set up MSVC developer environment
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+
+      - name: Set up Rust
+        uses: dtolnay/rust-toolchain@stable
 
       - name: Resolve version
         id: version
@@ -76,12 +79,6 @@ jobs:
           [System.IO.File]::AppendAllText($env:GITHUB_OUTPUT, "version=$version`n")
           [System.IO.File]::AppendAllText($env:GITHUB_OUTPUT, "tag=v$version`n")
 
-      - name: Restore locked dependencies
-        run: dotnet restore Augit.slnx --locked-mode
-
-      - name: Build Release
-        run: dotnet build Augit.slnx -c Release --no-restore
-
       - name: Configure Git identity for repository tests
         run: |
           git config --global user.name "Augit Tests"
@@ -89,13 +86,11 @@ jobs:
           git config --global core.autocrlf false
           git config --global init.defaultBranch master
 
-      - name: Run tests
+      - name: Run Rust tests (Release)
         env:
           # 托管 runner 的 FileSystemWatcher 延迟不代表产品路径；本地默认仍断言 500ms。
           AUGIT_WATCHER_BUDGET_MS: '1500'
-        run: >-
-          dotnet test Augit.slnx -c Release --no-build --no-restore
-          --filter "FullyQualifiedName!~ConPtyTerminalSessionTests"
+        run: cargo test --workspace --release --locked -- --skip terminal_conpty
 
       - name: Verify UI assets
         shell: powershell
@@ -116,7 +111,7 @@ jobs:
         run: |
           $zip = "artifacts/release-$env:VERSION/Augit-$env:VERSION-win-x64-portable.zip"
           powershell -NoProfile -ExecutionPolicy Bypass `
-            -File tools/audit/verify-portable-package.ps1 `
+            -File tools/audit/verify-rust-package.ps1 `
             -PortableZip $zip `
             -OutDir "artifacts/release-verify-$env:VERSION" `
             -ExpectedVersion $env:VERSION `

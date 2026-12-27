@@ -24,7 +24,7 @@ PyCharm 2026.2.1 New UI 是空间组织、信息密度、反馈节奏和功能�
 **与 PyCharm New UI 冲突时的裁决（用户已明确）**：凡是「本规范登记的数值/写法」与「本地 `intellij-community` checkout 里的 New UI 权威」不一致，**一律以 New UI 为准**，并把本规范改成 New UI 的值；不再逐条等待确认。参考截图与 New UI 权威不一致时同样以 New UI 为准，截图只用于发现差异。此前在本仓库各处记为「与规范冲突、待确认」的条目，按本条逐条改为 New UI 取值。
 
 1. `docs/product-spec.md`：产品范围和用户可见行为。
-2. `docs/architecture.md`：C#、.NET 10、原生 Win32 外壳 + WebView2，界面本体为 `web/` 下的 HTML/CSS/JS。
+2. `docs/architecture.md`：Rust 原生 Win32 外壳 + WebView2，界面本体为 `web/` 下的 HTML/CSS/JS；原 C# 实现仅作迁移对照。
 3. `docs/ux-spec.md`：页面结构、状态机、焦点和视觉验收。
 4. 本文：跨页面的视觉令牌和组件实现规则。
 5. `docs/ux-mockups/`：比例、密度和状态的视觉参照，同时是运行时界面代码的来源。
